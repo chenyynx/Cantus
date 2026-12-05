@@ -34,17 +34,22 @@ struct HomeRecommendationSectionView: View {
     private func songSection(
         _ songs: [Song]
     ) -> some View {
-        HomeMediaStrip(
+        HomeSectionHeader(
             title: section.title,
             playAll: {
                 Task { await player.playAll(songs) }
             }
         ) {
-            ForEach(songs) { song in
+            HomePagedList(items: songs) { song, isLast in
                 Button {
                     Task { await player.play(song, in: songs) }
                 } label: {
-                    HomeSongCard(song: song)
+                    HomePagedListRow(
+                        title: song.name,
+                        subtitle: song.artistText,
+                        artworkURL: song.album?.artworkURL,
+                        showsSeparator: !isLast
+                    )
                 }
                 .buttonStyle(.plain)
             }
@@ -54,12 +59,17 @@ struct HomeRecommendationSectionView: View {
     private func podcastSection(
         _ programs: [PodcastProgram]
     ) -> some View {
-        HomeMediaStrip(title: section.title) {
-            ForEach(programs) { program in
+        HomeSectionHeader(title: section.title) {
+            HomePagedList(items: programs) { program, isLast in
                 NavigationLink(
                     value: MusicRoute.podcastProgram(program)
                 ) {
-                    HomePodcastProgramCard(program: program)
+                    HomePagedListRow(
+                        title: program.name,
+                        subtitle: program.radio.name,
+                        artworkURL: program.artworkURL,
+                        showsSeparator: !isLast
+                    )
                 }
                 .buttonStyle(.plain)
                 .musicMatchedTransitionSource(
@@ -83,7 +93,7 @@ private struct HomeMediaStrip<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: AMRadioMetrics.sectionTitleToContent) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
                     .font(.system(size: 19, weight: .bold))   // AM 分区标题：大写高 13.3pt ≈ 19pt Bold
@@ -103,12 +113,42 @@ private struct HomeMediaStrip<Content: View>: View {
             .padding(.horizontal, layout.horizontalPadding)
 
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: layout.spacing) {
+                LazyHStack(alignment: .top, spacing: AMRadioMetrics.tileSpacing) {
                     content()
                 }
             }
             .contentMargins(.horizontal, layout.horizontalPadding, for: .scrollContent)
             .scrollIndicators(.hidden)
+            .scrollClipDisabled()   // 方块阴影 σ11 不被裁掉
+        }
+    }
+}
+
+/// 只有分区标题，内容自己排（分页列表用）。
+private struct HomeSectionHeader<Content: View>: View {
+    @Environment(\.musicShelfLayout) private var layout
+    let title: String
+    var playAll: (() -> Void)?
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AMRadioMetrics.sectionTitleToContent) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.system(size: 19, weight: .bold))
+                Spacer()
+                if let playAll {
+                    Button(action: playAll) {
+                        Label("ui.common.play_all", systemImage: "play.fill")
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel(L10n.format("ui.common.play_named", title))
+                }
+            }
+            .padding(.horizontal, layout.horizontalPadding)
+            content()
         }
     }
 }

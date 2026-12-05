@@ -106,7 +106,7 @@ struct HomeQuickActionsView: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: 16) {
+            LazyHStack(alignment: .top, spacing: settings.compactHomeQuickActions ? AMRadioMetrics.tileSpacing : 16) {
                 ForEach(HomeQuickAction.allCases) { action in
                     Button {
                         perform(action)
@@ -132,7 +132,7 @@ struct HomeQuickActionsView: View {
                     .containerRelativeFrame(.horizontal) {
                         length, _ in
                         settings.compactHomeQuickActions
-                            ? min(length, compactCardWidth)
+                            ? AMRadioMetrics.topCardSize.width
                             : min(length * 0.86, 340)
                     }
                     .buttonStyle(.plain)

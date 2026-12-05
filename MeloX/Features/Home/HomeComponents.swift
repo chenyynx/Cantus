@@ -8,7 +8,7 @@ struct HomeEditorialCard: View {
     let colors: [Color]
     let isCompact: Bool
 
-    @ScaledMetric(relativeTo: .body) private var compactCardHeight = 132.0
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Group {
@@ -22,35 +22,31 @@ struct HomeEditorialCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    // AM「音乐不间断」小卡：141.3×79.5，圆角 6.9，#F4F4F4 + 发丝描边，无阴影；下方 13pt 文字
     private var compactContent: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: systemImage)
-                .font(.title2.weight(.semibold))
-                .accessibilityHidden(true)
-
-            Spacer(minLength: 8)
-
-            Text(title)
-                .font(.headline)
-                .lineLimit(2)
+        VStack(alignment: .leading, spacing: AMRadioMetrics.topCardCaptionGap) {
+            let shape = RoundedRectangle(cornerRadius: AMRadioMetrics.topCardRadius, style: .continuous)
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 20, weight: .semibold))
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.system(size: 17, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .padding(.horizontal, 8)
+            .frame(width: AMRadioMetrics.topCardSize.width, height: AMRadioMetrics.topCardSize.height)
+            .background(.amTileFill, in: shape)
+            .overlay { shape.strokeBorder(.amTileStroke, lineWidth: 1 / displayScale) }
 
             Text(subtitle)
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.85))
-                .lineLimit(2)
+                .font(.system(size: AMRadioMetrics.topCardCaptionSize))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
         }
-        .foregroundStyle(.white)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: compactCardHeight)
-        .background {
-            LinearGradient(
-                colors: colors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-        .clipShape(.rect(cornerRadius: 14))
+        .frame(width: AMRadioMetrics.topCardSize.width, alignment: .leading)
     }
 
     private var standardContent: some View {
@@ -101,15 +97,7 @@ struct HomePlaylistCard: View {
     let playlist: Playlist
 
     var body: some View {
-        MediaCardView(
-            title: playlist.name,
-            subtitle:
-                playlist.copywriter
-                ?? playlist.updateFrequency
-                ?? playlist.creator?.nickname,
-            artworkURL: playlist.artworkURL,
-            artworkSize: layout.artworkSize(compact: 166)
-        )
-        .frame(width: layout.artworkSize(compact: 166))
+        // AM 广播页方块：109.4pt，圆角 20.8，描边 + 阴影
+        HomeStationTile(title: playlist.name, artworkURL: playlist.artworkURL)
     }
 }
