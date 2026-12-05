@@ -7,6 +7,7 @@ struct SearchDiscoveryView: View {
     @State private var recommendations: [Playlist] = []
     @State private var phase: LoadingPhase = .loading
     @State private var reloadToken = 0
+    @State private var categoryArtwork: [String: UIImage] = [:]
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
@@ -25,13 +26,16 @@ struct SearchDiscoveryView: View {
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(visibleCategories) { category in
                             NavigationLink(value: category.route) {
-                                SearchCategoryCard(category: category)
+                                SearchCategoryCard(
+                                    category: category,
+                                    artwork: categoryArtwork[category.artworkKey]
+                                )
                             }
                             .buttonStyle(.plain)
                         }
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 22)   // AM 实测 21.8pt
             }
             .padding(.vertical, 8)
         }
@@ -41,6 +45,9 @@ struct SearchDiscoveryView: View {
         .task(id: reloadToken) {
             guard recommendations.isEmpty else { return }
             await loadRecommendations()
+        }
+        .task {
+            await loadCategoryArtwork()
         }
     }
 
@@ -101,6 +108,45 @@ struct SearchDiscoveryView: View {
         }
     }
 
+    private func loadCategoryArtwork() async {
+        let renderer = SearchCategoryArtworkRenderer.shared
+        for category in visibleCategories {
+            if let hit = await renderer.cached(key: category.artworkKey) {
+                categoryArtwork[category.artworkKey] = hit
+            }
+        }
+        for category in visibleCategories where categoryArtwork[category.artworkKey] == nil {
+            guard let candidates = await artworkCandidates(for: category), !candidates.isEmpty else { continue }
+            if let image = await renderer.render(
+                key: category.artworkKey,
+                tint: category.tint,
+                candidates: candidates
+            ) {
+                withAnimation(.easeOut(duration: 0.25)) {
+                    categoryArtwork[category.artworkKey] = image
+                }
+            }
+        }
+    }
+
+    /// 精确同名优先；每位歌手先试大图 picUrl，再试方形头像。
+    private func artworkCandidates(for category: SearchMusicCategory) async -> [URL]? {
+        let artists: [Artist]
+        switch category.artist {
+        case .none:
+            return nil
+        case .topChart:
+            artists = Array(((try? await api.topArtists()) ?? []).prefix(5))
+        case .named(let name):
+            let found = (try? await api.search(name, kind: .artists, limit: 5).artists) ?? []
+            let exact = found.filter { $0.name == name || $0.aliases.contains(name) }
+            artists = exact + found.filter { !exact.contains($0) }
+        }
+        return artists.flatMap { artist in
+            [originalNeteaseImageURL(artist.picURL), originalNeteaseImageURL(artist.avatarURL)].compactMap { $0 }
+        }
+    }
+
     private func loadRecommendations() async {
         phase = .loading
         do {
@@ -116,42 +162,68 @@ struct SearchDiscoveryView: View {
 
 private struct SearchCategoryCard: View {
     let category: SearchMusicCategory
+    let artwork: UIImage?
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            LinearGradient(
-                colors: category.colors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            category.tint.color
 
-            Image(systemName: category.systemImage)
-                .font(.system(size: 60, weight: .bold))
-                .foregroundStyle(.white.opacity(0.22))
-                .rotationEffect(.degrees(-8))
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(14)
+            GeometryReader { proxy in
+                let w = proxy.size.width, h = proxy.size.height
+                if let artwork {
+                    // 头顶距卡顶约 6%，身体出血到卡底外，略偏右（照 AM）
+                    Image(uiImage: artwork)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: w * 0.86, height: h * 1.12, alignment: .top)
+                        .position(x: w * 0.56, y: h * 0.06 + h * 0.56)
+                        .transition(.opacity)
+                } else {
+                    Image(systemName: category.systemImage)
+                        .font(.system(size: 52, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.22))
+                        .frame(width: w, height: h, alignment: .topTrailing)
+                        .padding(14)
+                }
+            }
 
             Text(category.localizedName)
-                .font(.title3.bold())
+                .font(.system(size: 17, weight: .bold))   // AM 实测：拉丁大写高约 11pt
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-                .padding(14)
+                .padding(.leading, 15)
+                .padding(.bottom, 14)
         }
-        .aspectRatio(1.55, contentMode: .fit)
-        .clipShape(.rect(cornerRadius: 14))
+        .aspectRatio(16 / 9, contentMode: .fit)             // AM 187.5 × 106pt
+        .clipShape(.rect(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
 
 private struct SearchMusicCategory: Identifiable {
+    enum ArtistSource: Hashable {
+        case none
+        case topChart
+        case named(String)
+    }
+
     let requestName: String
     let localizationKey: String
     let systemImage: String
-    let colors: [Color]
+    let tint: DuotoneTint
+    let artist: ArtistSource
 
     var id: String { requestName }
+
+    var artworkKey: String {
+        switch artist {
+        case .none: "\(id)-none"
+        case .topChart: "\(id)-top-\(tint.hex)"
+        case .named(let name): "\(id)-\(name)-\(tint.hex)"
+        }
+    }
 
     var localizedName: String {
         L10n.string(localizationKey)
@@ -172,26 +244,37 @@ private struct SearchMusicCategory: Identifiable {
         }
     }
 
+    private static func make(_ index: Int, _ requestName: String, _ key: String, _ symbol: String, _ artist: ArtistSource) -> SearchMusicCategory {
+        .init(
+            requestName: requestName,
+            localizationKey: key,
+            systemImage: symbol,
+            tint: DuotoneTint.palette[index % DuotoneTint.palette.count],
+            artist: artist
+        )
+    }
+
+    // 歌手可随意替换：写网易云上的准确名字即可
     static let all: [SearchMusicCategory] = [
-        .init(requestName: "排行榜", localizationKey: "ui.category.toplists", systemImage: "chart.bar.fill", colors: [.orange, .red]),
-        .init(requestName: "播客", localizationKey: "ui.navigation.podcasts", systemImage: "mic.fill", colors: [.purple, .indigo]),
-        .init(requestName: "华语", localizationKey: "ui.category.chinese", systemImage: "character.book.closed.fill", colors: [.pink, .red]),
-        .init(requestName: "欧美", localizationKey: "ui.category.europe_america", systemImage: "globe.americas.fill", colors: [.blue, .indigo]),
-        .init(requestName: "日语", localizationKey: "ui.category.japanese", systemImage: "sun.max.fill", colors: [.orange, .pink]),
-        .init(requestName: "韩语", localizationKey: "ui.category.korean", systemImage: "sparkles", colors: [.purple, .pink]),
-        .init(requestName: "粤语", localizationKey: "ui.category.cantonese", systemImage: "waveform", colors: [.teal, .blue]),
-        .init(requestName: "流行", localizationKey: "ui.category.pop", systemImage: "music.mic", colors: [.pink, .purple]),
-        .init(requestName: "摇滚", localizationKey: "ui.category.rock", systemImage: "guitars.fill", colors: [.red, .black]),
-        .init(requestName: "民谣", localizationKey: "ui.category.folk", systemImage: "music.note", colors: [.brown, .orange]),
-        .init(requestName: "电子", localizationKey: "ui.category.electronic", systemImage: "waveform.path.ecg", colors: [.cyan, .blue]),
-        .init(requestName: "说唱", localizationKey: "ui.category.hip_hop", systemImage: "mic.fill", colors: [.indigo, .black]),
-        .init(requestName: "R&B/Soul", localizationKey: "ui.category.rnb_soul", systemImage: "heart.fill", colors: [.purple, .indigo]),
-        .init(requestName: "古典", localizationKey: "ui.category.classical", systemImage: "pianokeys", colors: [.mint, .green]),
-        .init(requestName: "ACG", localizationKey: "ui.category.acg", systemImage: "gamecontroller.fill", colors: [.pink, .blue]),
-        .init(requestName: "影视原声", localizationKey: "ui.category.soundtrack", systemImage: "film.fill", colors: [.orange, .red]),
-        .init(requestName: "学习", localizationKey: "ui.category.study", systemImage: "book.closed.fill", colors: [.green, .teal]),
-        .init(requestName: "工作", localizationKey: "ui.category.work", systemImage: "laptopcomputer", colors: [.teal, .cyan]),
-        .init(requestName: "放松", localizationKey: "ui.category.relax", systemImage: "leaf.fill", colors: [.mint, .blue]),
-        .init(requestName: "夜晚", localizationKey: "ui.category.night", systemImage: "moon.stars.fill", colors: [.indigo, .purple]),
+        make(0, "排行榜", "ui.category.toplists", "chart.bar.fill", .topChart),
+        make(1, "播客", "ui.navigation.podcasts", "mic.fill", .none),
+        make(2, "华语", "ui.category.chinese", "character.book.closed.fill", .named("周杰伦")),
+        make(3, "欧美", "ui.category.europe_america", "globe.americas.fill", .named("Taylor Swift")),
+        make(4, "日语", "ui.category.japanese", "sun.max.fill", .named("米津玄師")),
+        make(5, "韩语", "ui.category.korean", "sparkles", .named("IU")),
+        make(6, "粤语", "ui.category.cantonese", "waveform", .named("陈奕迅")),
+        make(7, "流行", "ui.category.pop", "music.mic", .named("G.E.M.邓紫棋")),
+        make(8, "摇滚", "ui.category.rock", "guitars.fill", .named("五月天")),
+        make(9, "民谣", "ui.category.folk", "music.note", .named("赵雷")),
+        make(10, "电子", "ui.category.electronic", "waveform.path.ecg", .named("Alan Walker")),
+        make(11, "说唱", "ui.category.hip_hop", "mic.fill", .named("GAI周延")),
+        make(12, "R&B/Soul", "ui.category.rnb_soul", "heart.fill", .named("陶喆")),
+        make(13, "古典", "ui.category.classical", "pianokeys", .named("郎朗")),
+        make(14, "ACG", "ui.category.acg", "gamecontroller.fill", .named("初音ミク")),
+        make(15, "影视原声", "ui.category.soundtrack", "film.fill", .named("Hans Zimmer")),
+        make(16, "学习", "ui.category.study", "book.closed.fill", .named("久石让")),
+        make(17, "工作", "ui.category.work", "laptopcomputer", .named("林俊杰")),
+        make(18, "放松", "ui.category.relax", "leaf.fill", .named("王菲")),
+        make(19, "夜晚", "ui.category.night", "moon.stars.fill", .named("Lana Del Rey")),
     ]
 }
