@@ -33,6 +33,7 @@ struct SearchView: View {
             }
         }
         .navigationTitle("ui.navigation.search")
+        .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Menu {
