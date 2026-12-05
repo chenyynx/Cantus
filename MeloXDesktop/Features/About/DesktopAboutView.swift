@@ -16,7 +16,7 @@ struct DesktopAboutView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 0) {
-                Text("MeloX")
+                Text("Cantus")
                     .font(.system(size: 34, weight: .semibold))
 
                 Text(versionDescription)

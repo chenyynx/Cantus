@@ -16,7 +16,7 @@ struct MeloXDesktopApp: App {
     }
 
     var body: some Scene {
-        Window("MeloX", id: "main") {
+        Window("Cantus", id: "main") {
             DesktopRootView()
                 .environment(model)
                 .environment(model.screenAwakeCoordinator)
