@@ -301,7 +301,7 @@ struct NowPlayingTransportControls: View {
                 Button(action: player.cycleRepeatMode) {
                     Image(systemName: player.repeatMode.systemImage)
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(player.repeatMode == .off ? .white.opacity(0.58) : .red)
+                        .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.white.opacity(0.58)) : AnyShapeStyle(.tint))
                         .frame(width: 44, height: 44)
                         .contentShape(.circle)
                 }
