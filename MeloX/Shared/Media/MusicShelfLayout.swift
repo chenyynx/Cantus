@@ -4,8 +4,8 @@ struct MusicShelfLayout {
     var containerWidth: CGFloat = 390
 
     private var isWide: Bool { containerWidth >= 600 }
-    var horizontalPadding: CGFloat { isWide ? 28 : 22 }   // AM 实测页边距 21.8pt
-    var spacing: CGFloat { isWide ? 20 : 12 }            // AM 实测卡片间距 12.3–12.7pt
+    var horizontalPadding: CGFloat { isWide ? 28 : 20 }   // AM 实测页边距 20.0pt
+    var spacing: CGFloat { isWide ? 20 : 11.5 }          // AM 实测卡片间距 11.2–11.6pt
 
     func artworkSize(compact: CGFloat) -> CGFloat {
         guard isWide else { return compact }

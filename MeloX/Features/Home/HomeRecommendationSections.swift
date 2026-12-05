@@ -86,7 +86,7 @@ private struct HomeMediaStrip<Content: View>: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.title3.bold())   // AM 分区标题：大写高 14.1pt ≈ 20pt Bold
+                    .font(.system(size: 19, weight: .bold))   // AM 分区标题：大写高 13.3pt ≈ 19pt Bold
 
                 Spacer()
 

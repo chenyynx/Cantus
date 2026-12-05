@@ -7,14 +7,14 @@ struct SearchDiscoveryView: View {
     @State private var categoryArtwork: [String: UIImage] = [:]
 
     private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 11.5),
+        GridItem(.flexible(), spacing: 11.5),
     ]
 
     var body: some View {
         ScrollView {
             // AM：搜索框下 12pt 直接是分类宫格，无标题、无推荐货架
-            LazyVGrid(columns: columns, spacing: 12) {
+            LazyVGrid(columns: columns, spacing: 11.5)   // AM 实测 27–28px ÷ 2.404 = 11.2–11.6pt {
                 ForEach(visibleCategories) { category in
                     NavigationLink(value: category.route) {
                         SearchCategoryCard(
@@ -25,8 +25,8 @@ struct SearchDiscoveryView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 22)   // AM 实测 21.8pt
-            .padding(.top, 12)
+            .padding(.horizontal, 20)   // AM 实测 48px ÷ 2.404 = 20.0pt
+            .padding(.top, 11)
             .padding(.bottom, 24)
         }
         .task {
@@ -112,15 +112,15 @@ private struct SearchCategoryCard: View {
             }
 
             Text(category.localizedName)
-                .font(.system(size: 17, weight: .bold))   // AM 实测：拉丁大写高约 11pt
+                .font(.system(size: 15, weight: .bold))   // AM 实测：拉丁大写高 10.9pt、中文字身 12.9pt ≈ 15pt
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
-                .padding(.leading, 15)
-                .padding(.bottom, 14)
+                .padding(.leading, 14)
+                .padding(.bottom, 12)
         }
-        .aspectRatio(16 / 9, contentMode: .fit)             // AM 187.5 × 106pt
-        .clipShape(.rect(cornerRadius: 16, style: .continuous))
+        .aspectRatio(16 / 9, contentMode: .fit)             // AM 171.4 × 96.9pt
+        .clipShape(.rect(cornerRadius: 15, style: .continuous))   // AM 圆弧拟合 13.7–15.1pt
         .accessibilityElement(children: .combine)
     }
 }
