@@ -14,7 +14,7 @@ class ReleaseNotesTests(unittest.TestCase):
 
     def test_parses_both_platforms_and_languages(self) -> None:
         sections = self.parse(
-            "# MeloX Release Notes / MeloX 更新日志\n\n"
+            "# Cantus Release Notes / Cantus 更新日志\n\n"
             "## iOS + Apple Watch\n\n"
             "### 简体中文\n\n"
             "- iOS 更新\n\n"
@@ -34,7 +34,7 @@ class ReleaseNotesTests(unittest.TestCase):
 
     def test_allows_one_platform_to_be_empty_in_both_languages(self) -> None:
         sections = self.parse(
-            "# MeloX Release Notes / MeloX 更新日志\n\n"
+            "# Cantus Release Notes / Cantus 更新日志\n\n"
             "## iOS + Apple Watch\n\n"
             "### 简体中文\n\n"
             "- iOS 更新\n\n"
@@ -51,7 +51,7 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_rejects_missing_platform_heading(self) -> None:
         with self.assertRaisesRegex(ValueError, "Missing platform sections"):
             self.parse(
-                "# MeloX Release Notes / MeloX 更新日志\n\n"
+                "# Cantus Release Notes / Cantus 更新日志\n\n"
                 "## iOS + Apple Watch\n\n"
                 "### 简体中文\n\n"
                 "- iOS 更新\n\n"
@@ -62,7 +62,7 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_rejects_missing_language_heading(self) -> None:
         with self.assertRaisesRegex(ValueError, "missing language sections"):
             self.parse(
-                "# MeloX Release Notes / MeloX 更新日志\n\n"
+                "# Cantus Release Notes / Cantus 更新日志\n\n"
                 "## iOS + Apple Watch\n\n"
                 "### 简体中文\n\n"
                 "- iOS 更新\n\n"
@@ -74,7 +74,7 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_rejects_mismatched_translation_counts(self) -> None:
         with self.assertRaisesRegex(ValueError, "matching entry counts"):
             self.parse(
-                "# MeloX Release Notes / MeloX 更新日志\n\n"
+                "# Cantus Release Notes / Cantus 更新日志\n\n"
                 "## iOS + Apple Watch\n\n"
                 "### 简体中文\n\n"
                 "- 第一条\n"

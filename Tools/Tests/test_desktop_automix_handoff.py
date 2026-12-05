@@ -1,6 +1,6 @@
 """Run the desktop engine/controller with deterministic decks, without audio.
 
-Artifacts remain under the system temporary melox-tests.noindex directory.
+Artifacts remain under the system temporary cantus-tests.noindex directory.
 """
 from pathlib import Path
 import subprocess
@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 # Keep inspectable artifacts outside the checkout; no recursive deletion.
-ARTIFACTS = Path(tempfile.gettempdir()) / "melox-tests.noindex"
+ARTIFACTS = Path(tempfile.gettempdir()) / "cantus-tests.noindex"
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
@@ -195,7 +195,7 @@ struct PreparedAutoMixContext {
 
 class AutoMixHandoffTests(unittest.TestCase):
     def test_engine_and_controller(self):
-        base = ROOT / 'MeloXDesktop/Core/Playback'
+        base = ROOT / 'CantusDesktop/Core/Playback'
         coordinator = (base / 'AutoMix/AutoMixPlaybackCoordinator.swift').read_text()
         source = STUBS.replace('// COORDINATOR_BIND', method(coordinator, '    private func bindEngine()'))
         for name in ['AutoMix/AutoMixFadeEnvelope.swift', 'AutoMix/AutoMixTempoEnvelope.swift',

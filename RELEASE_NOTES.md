@@ -1,4 +1,4 @@
-# MeloX Release Notes / MeloX 更新日志
+# Cantus Release Notes / Cantus 更新日志
 
 ## iOS + Apple Watch
 

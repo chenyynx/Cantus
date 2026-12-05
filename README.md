@@ -1,4 +1,7 @@
-# MeloX
+# Cantus
+
+> Cantus 基于 [MeloX](https://github.com/youshen2/MeloX)（© 洛汐聚合体，GPL-3.0）修改，界面按 Apple Music 风格重做。
+
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -14,14 +17,14 @@
 
 [![Telegram Group](https://img.shields.io/badge/Telegram-加入群组-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/melox_official)
 
-> MeloX 是非官方开源项目，与网易云音乐及其关联公司不存在隶属、合作或授权关系。项目仍在开发中，接口和功能可能随网易云音乐服务变化而失效。
+> Cantus 是非官方开源项目，与网易云音乐及其关联公司不存在隶属、合作或授权关系。项目仍在开发中，接口和功能可能随网易云音乐服务变化而失效。
 
 > [!IMPORTANT]
 > **Apple Watch 版本仍在开发中。** 当前功能、交互和数据兼容性尚未稳定，不建议将其视为正式版本。
 
 ## 免责声明
 
-本项目出于学习与研究目的开发。MeloX 不对 GPLv3 覆盖的主体代码附加额外限制；
+本项目出于学习与研究目的开发。Cantus 不对 GPLv3 覆盖的主体代码附加额外限制；
 第三方代码、资源和模型仍按上文列出的独立许可证使用。使用者应自行遵守所在地法律法规、
 网易云音乐服务条款以及音乐内容的版权要求。
 
@@ -32,21 +35,21 @@
 
 ## 应用截图
 
-### MeloX Desktop（macOS）
+### Cantus Desktop（macOS）
 
-MeloX Desktop 使用为 Mac 原生设计的侧边栏、多栏内容区与常驻底部播放器，在更大的横向空间中同时呈现浏览、歌词和播放队列。沉浸式播放器支持封面、逐字歌词、播放控制与音量调节，并可在歌词和队列侧栏间切换；也可以留在首页直接并排查看同步歌词。
+Cantus Desktop 使用为 Mac 原生设计的侧边栏、多栏内容区与常驻底部播放器，在更大的横向空间中同时呈现浏览、歌词和播放队列。沉浸式播放器支持封面、逐字歌词、播放控制与音量调节，并可在歌词和队列侧栏间切换；也可以留在首页直接并排查看同步歌词。
 
-桌面端还提供自动续播队列、适配宽屏的歌单详情，以及消息、音乐云盘、下载与设置入口。官网提供经过 Developer ID 签名和 Apple 公证的 Apple Silicon 与 Intel DMG；GitHub Releases 中则提供对应架构的未签名 CI 构建。更多信息与下载方式见 [MeloX 官网](https://melox.luoxe.cn/)。
+桌面端还提供自动续播队列、适配宽屏的歌单详情，以及消息、音乐云盘、下载与设置入口。官网提供经过 Developer ID 签名和 Apple 公证的 Apple Silicon 与 Intel DMG；GitHub Releases 中则提供对应架构的未签名 CI 构建。更多信息与下载方式见 [Cantus 官网](https://melox.luoxe.cn/)。
 
 <p align="center">
-  <img src="https://melox.luoxe.cn/mac/home.png" alt="MeloX Desktop 首页" width="48%">
-  <img src="https://melox.luoxe.cn/mac/immersive-player.png" alt="MeloX Desktop 沉浸式播放器" width="48%">
+  <img src="https://melox.luoxe.cn/mac/home.png" alt="Cantus Desktop 首页" width="48%">
+  <img src="https://melox.luoxe.cn/mac/immersive-player.png" alt="Cantus Desktop 沉浸式播放器" width="48%">
   <br>
-  <img src="https://melox.luoxe.cn/mac/lyrics-pane.png" alt="MeloX Desktop 歌词侧栏" width="48%">
-  <img src="https://melox.luoxe.cn/mac/queue.png" alt="MeloX Desktop 播放队列" width="48%">
+  <img src="https://melox.luoxe.cn/mac/lyrics-pane.png" alt="Cantus Desktop 歌词侧栏" width="48%">
+  <img src="https://melox.luoxe.cn/mac/queue.png" alt="Cantus Desktop 播放队列" width="48%">
   <br>
-  <img src="https://melox.luoxe.cn/mac/playlist.png" alt="MeloX Desktop 歌单详情" width="48%">
-  <img src="https://melox.luoxe.cn/mac/account.png" alt="MeloX Desktop 账号页面" width="48%">
+  <img src="https://melox.luoxe.cn/mac/playlist.png" alt="Cantus Desktop 歌单详情" width="48%">
+  <img src="https://melox.luoxe.cn/mac/account.png" alt="Cantus Desktop 账号页面" width="48%">
 </p>
 
 ### 基础页面
@@ -102,13 +105,13 @@ MeloX Desktop 使用为 Mac 原生设计的侧边栏、多栏内容区与常驻�
 文字 PV 的模板设计、视觉效果及原始实现来自 DanteAlighieri13210914 开发的
 [PV Tool](https://github.com/DanteAlighieri13210914/pv-tool)（Copyright © 2026
 DanteAlighieri13210914）。
-MeloX 将相关内容移植为原生 SwiftUI，并根据歌词播放进度实时渲染；目前内置 18 种风格，
+Cantus 将相关内容移植为原生 SwiftUI，并根据歌词播放进度实时渲染；目前内置 18 种风格，
 支持调节动效强度与动画速度，也可在全屏播放器中展示。
 
 > **许可提醒：** 文字 PV 模板、效果实现及相关衍生内容受 PV Tool
-> [Non-Commercial License](MeloX/Resources/PVTool-LICENSE.txt) 单独约束，仅可用于非商业用途。
-> MeloX 的 GPLv3 许可证不会覆盖或替代该许可。用于商业产品、付费服务或商业化嵌入前，
-> 必须另行取得原作者授权；详情请参阅[商业授权说明](MeloX/Resources/PVTool-COMMERCIAL.md)。
+> [Non-Commercial License](Cantus/Resources/PVTool-LICENSE.txt) 单独约束，仅可用于非商业用途。
+> Cantus 的 GPLv3 许可证不会覆盖或替代该许可。用于商业产品、付费服务或商业化嵌入前，
+> 必须另行取得原作者授权；详情请参阅[商业授权说明](Cantus/Resources/PVTool-COMMERCIAL.md)。
 
 <p align="center">
   <img src="docs/screenshots/8.png" alt="文字PV歌词" width="60%">
@@ -319,10 +322,10 @@ MeloX 将相关内容移植为原生 SwiftUI，并根据歌词播放进度实时
 智能自动混音使用 Mojtaba Heydari 开发的 [BeatNet](https://github.com/mjhydri/BeatNet)
 通用模型转换而来的 Core ML 模型，用于在设备上分析歌曲的节拍、重拍、速度和开头能量。
 
-MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模型输出节拍与重拍激活概率，
-特征提取和时序解码由 MeloX 在设备端完成。模型以
+Cantus 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模型输出节拍与重拍激活概率，
+特征提取和时序解码由 Cantus 在设备端完成。模型以
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，转换与归属说明见
-[BeatNet model notice](MeloX/Resources/Models/BeatNet/BeatNet-NOTICE.md)。
+[BeatNet model notice](Cantus/Resources/Models/BeatNet/BeatNet-NOTICE.md)。
 
 ## 运行环境
 
@@ -338,17 +341,17 @@ MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模�
 1. 克隆仓库：
 
    ```bash
-   git clone https://github.com/youshen2/MeloX.git MeloX
-   cd MeloX
+   git clone https://github.com/youshen2/MeloX.git Cantus
+   cd Cantus
    ```
 
 2. 使用 Xcode 打开项目：
 
    ```bash
-   open MeloX.xcodeproj
+   open Cantus.xcodeproj
    ```
 
-3. 移动端选择 `MeloX` Target，桌面端选择 `MeloX Desktop` Target；在 Signing & Capabilities 中设置自己的开发团队，如有需要，同时更换为唯一的 Bundle Identifier。
+3. 移动端选择 `Cantus` Target，桌面端选择 `Cantus Desktop` Target；在 Signing & Capabilities 中设置自己的开发团队，如有需要，同时更换为唯一的 Bundle Identifier。
 
 4. 选择兼容的 iPhone、iPad、Mac 或模拟器，然后构建运行。
 
@@ -358,7 +361,7 @@ MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模�
 
 ```text
 .
-├── MeloX/
+├── Cantus/
 │   ├── App/                  # 应用入口、根视图与应用级导航
 │   ├── Core/
 │   │   ├── Artwork/          # 封面颜色与视觉数据
@@ -380,13 +383,13 @@ MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模�
 │   │   └── Media/            # 封面、媒体卡片与歌曲行
 │   ├── Resources/            # 字体、Core ML 模型与许可证
 │   └── Assets.xcassets/      # 应用图标、强调色与图片资源
-├── MeloXDesktop/             # Mac 原生桌面应用
+├── CantusDesktop/             # Mac 原生桌面应用
 │   ├── App/                  # 桌面窗口、命令与导航
 │   ├── Core/                 # 桌面端业务状态、播放与存储
 │   ├── Features/             # 桌面首页、详情、播放器与设置
 │   └── Shared/               # 桌面媒体卡片与通用视图
-├── MeloXLocalization/        # iOS、macOS 与 watchOS 共用的语义本地化接口
-└── MeloXWatch/               # Apple Watch 独立应用（开发中）
+├── CantusLocalization/        # iOS、macOS 与 watchOS 共用的语义本地化接口
+└── CantusWatch/               # Apple Watch 独立应用（开发中）
     ├── Playback/             # 手表端播放器、播放队列与状态恢复
     ├── Player/               # 正在播放页、实时队列与播放模式控制
     ├── Lyrics/               # 手表端同步歌词
@@ -397,13 +400,13 @@ MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模�
 
 - 网易云音乐未公开保证这些接口长期稳定，服务端变更可能导致部分功能不可用。
 - 试听、完整播放、音质和地区可用性取决于网易云音乐账号、版权与服务端策略。
-- MeloX 不以绕过付费、版权或地区限制为目标。
+- Cantus 不以绕过付费、版权或地区限制为目标。
 - Apple Watch 版本仍在开发中，暂不保证功能完整性和数据兼容性。
 - GitHub Releases 中的 macOS DMG 为未签名 CI 构建；需要 Developer ID 签名与 Apple 公证版本时，请从官网下载。
 
 ## 股东
 
-感谢以下股东对 MeloX 的支持。名单仅作致谢，不代表任何先后或排名。
+感谢以下股东对 Cantus 的支持。名单仅作致谢，不代表任何先后或排名。
 
 - J1 Champ1on
 
@@ -420,13 +423,13 @@ MeloX 使用固定 32 秒窗口、FP16 计算精度的 Core ML ML Program；模�
 
 ## 许可证
 
-MeloX 应用主体代码以 [GNU General Public License version 3](LICENSE) 发布。复制、修改或分发本项目时，
+Cantus 应用主体代码以 [GNU General Public License version 3](LICENSE) 发布。复制、修改或分发本项目时，
 请遵守许可证中的源代码提供、版权声明和同许可证分发等要求；具体条款以 `LICENSE` 文件为准。
 第三方代码、资源和模型继续适用各自的许可证，其中：
 
-- PV Tool 衍生内容使用 [Non-Commercial License](MeloX/Resources/PVTool-LICENSE.txt)，
+- PV Tool 衍生内容使用 [Non-Commercial License](Cantus/Resources/PVTool-LICENSE.txt)，
   仅限非商业用途，商业使用须另行取得原作者授权。
 - BeatNet 通用模型及其 Core ML 转换版本使用
   [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
   许可证，使用或分发时须保留适当署名、许可证链接及修改说明；详见
-  [转换与归属说明](MeloX/Resources/Models/BeatNet/BeatNet-NOTICE.md)。
+  [转换与归属说明](Cantus/Resources/Models/BeatNet/BeatNet-NOTICE.md)。

@@ -3,14 +3,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="${BUILD_DIR:-$ROOT/build}"
-PROJECT="$ROOT/MeloX.xcodeproj"
-BUILD_VARIANT="${MELOX_BUILD_BUNDLE_VARIANT:-legacy}"
-SCHEME="MeloX"
-APP_NAME="MeloX"
+PROJECT="$ROOT/Cantus.xcodeproj"
+BUILD_VARIANT="${CANTUS_BUILD_BUNDLE_VARIANT:-legacy}"
+SCHEME="Cantus"
+APP_NAME="Cantus"
 DERIVED_DATA="$BUILD/DerivedData-iOS"
 STAGING="$BUILD/IPA"
-IPA_PATH="$BUILD/MeloX-iOS-unsigned.ipa"
-NO_WATCH_IPA_PATH="$BUILD/MeloX-iOS-no-watch-unsigned.ipa"
+IPA_PATH="$BUILD/Cantus-iOS-unsigned.ipa"
+NO_WATCH_IPA_PATH="$BUILD/Cantus-iOS-no-watch-unsigned.ipa"
 RELEASE_NOTES_PATH="$BUILD/ReleaseNotes.json"
 RELEASE_NOTES_MARKDOWN_PATH="$BUILD/ReleaseNotes.md"
 TEMPORARY_PROJECT=""
@@ -35,8 +35,8 @@ case "$BUILD_VARIANT" in
   legacy)
     # GitHub CI、Release 和 Telegram 继续使用原有发布身份。只修改临时
     # xcodeproj/Info.plist 副本，避免污染当前用于 TestFlight 的项目配置。
-    TEMPORARY_PROJECT="$ROOT/.MeloX-Legacy-Build-$$.xcodeproj"
-    TEMPORARY_WATCH_INFO="$BUILD/MeloXWatch-Legacy-Info-$$.plist"
+    TEMPORARY_PROJECT="$ROOT/.Cantus-Legacy-Build-$$.xcodeproj"
+    TEMPORARY_WATCH_INFO="$BUILD/CantusWatch-Legacy-Info-$$.plist"
 
     if [[ -e "$TEMPORARY_PROJECT" || -e "$TEMPORARY_WATCH_INFO" ]]; then
       echo "Temporary build input already exists; refusing to overwrite / 临时构建输入已存在，拒绝覆盖"
@@ -44,37 +44,37 @@ case "$BUILD_VARIANT" in
     fi
 
     ditto --norsrc "$PROJECT" "$TEMPORARY_PROJECT"
-    ditto --norsrc "$ROOT/MeloXWatch/Info.plist" "$TEMPORARY_WATCH_INFO"
+    ditto --norsrc "$ROOT/CantusWatch/Info.plist" "$TEMPORARY_WATCH_INFO"
 
     # Scheme containers must follow the renamed project in the build copy.
     TEMPORARY_PROJECT_NAME="$(basename "$TEMPORARY_PROJECT")"
     find "$TEMPORARY_PROJECT" -name '*.xcscheme' -type f -exec \
       sed -i '' \
-        -e "s#container:MeloX.xcodeproj#container:$TEMPORARY_PROJECT_NAME#g" \
+        -e "s#container:Cantus.xcodeproj#container:$TEMPORARY_PROJECT_NAME#g" \
         {} +
 
     sed -i '' \
-      -e 's/azki\.moye\.MeloX/moye.MeloX/g' \
+      -e 's/azki\.moye\.Cantus/moye.Cantus/g' \
       -e 's/LAW363CUU8/YG7LA7A4T5/g' \
-      -e "s#INFOPLIST_FILE = MeloXWatch/Info.plist;#INFOPLIST_FILE = \"$TEMPORARY_WATCH_INFO\";#g" \
+      -e "s#INFOPLIST_FILE = CantusWatch/Info.plist;#INFOPLIST_FILE = \"$TEMPORARY_WATCH_INFO\";#g" \
       "$TEMPORARY_PROJECT/project.pbxproj"
     /usr/libexec/PlistBuddy \
-      -c "Set :WKCompanionAppBundleIdentifier moye.MeloX" \
+      -c "Set :WKCompanionAppBundleIdentifier moye.Cantus" \
       "$TEMPORARY_WATCH_INFO"
 
     PROJECT="$TEMPORARY_PROJECT"
-    EXPECTED_APP_BUNDLE_ID="moye.MeloX"
-    EXPECTED_WIDGET_BUNDLE_ID="moye.MeloX.LyricsWidget"
-    EXPECTED_WATCH_BUNDLE_ID="moye.MeloX.watchkitapp"
+    EXPECTED_APP_BUNDLE_ID="moye.Cantus"
+    EXPECTED_WIDGET_BUNDLE_ID="moye.Cantus.LyricsWidget"
+    EXPECTED_WATCH_BUNDLE_ID="moye.Cantus.watchkitapp"
     ;;
   testflight)
     # TestFlight 使用项目当前的 App Store Connect 身份。
-    EXPECTED_APP_BUNDLE_ID="azki.moye.MeloX"
-    EXPECTED_WIDGET_BUNDLE_ID="azki.moye.MeloX.LyricsWidget"
-    EXPECTED_WATCH_BUNDLE_ID="azki.moye.MeloX.watchkitapp"
+    EXPECTED_APP_BUNDLE_ID="azki.moye.Cantus"
+    EXPECTED_WIDGET_BUNDLE_ID="azki.moye.Cantus.LyricsWidget"
+    EXPECTED_WATCH_BUNDLE_ID="azki.moye.Cantus.watchkitapp"
     ;;
   *)
-    echo "Unknown MELOX_BUILD_BUNDLE_VARIANT / 未知构建变体：${BUILD_VARIANT}"
+    echo "Unknown CANTUS_BUILD_BUNDLE_VARIANT / 未知构建变体：${BUILD_VARIANT}"
     echo "Available values / 可用值：legacy, testflight"
     exit 1
     ;;
@@ -110,8 +110,8 @@ if [[ ! -f "$APP_PATH/ReleaseNotes.json" || ! -f "$APP_PATH/ReleaseNotes.md" ]];
   exit 1
 fi
 
-WIDGET_PATH="$APP_PATH/PlugIns/MeloXLyricsWidget.appex"
-WATCH_PATH="$APP_PATH/Watch/MeloX Watch App.app"
+WIDGET_PATH="$APP_PATH/PlugIns/CantusLyricsWidget.appex"
+WATCH_PATH="$APP_PATH/Watch/Cantus Watch App.app"
 
 assert_bundle_identifier() {
   local bundle_path="$1"
@@ -133,9 +133,9 @@ assert_bundle_identifier() {
   fi
 }
 
-assert_bundle_identifier "$APP_PATH" "$EXPECTED_APP_BUNDLE_ID" "MeloX"
-assert_bundle_identifier "$WIDGET_PATH" "$EXPECTED_WIDGET_BUNDLE_ID" "MeloXLyricsWidget"
-assert_bundle_identifier "$WATCH_PATH" "$EXPECTED_WATCH_BUNDLE_ID" "MeloX Watch App"
+assert_bundle_identifier "$APP_PATH" "$EXPECTED_APP_BUNDLE_ID" "Cantus"
+assert_bundle_identifier "$WIDGET_PATH" "$EXPECTED_WIDGET_BUNDLE_ID" "CantusLyricsWidget"
+assert_bundle_identifier "$WATCH_PATH" "$EXPECTED_WATCH_BUNDLE_ID" "Cantus Watch App"
 
 if [[ "$BUILD_VARIANT" == "legacy" ]]; then
   WATCH_COMPANION_BUNDLE_ID="$(

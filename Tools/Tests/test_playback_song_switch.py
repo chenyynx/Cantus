@@ -174,7 +174,7 @@ struct Downloads {
 
 class SongSwitchTests(unittest.TestCase):
     def test_outgoing_progress_cannot_override_new_song_position(self):
-        for app in ("MeloXDesktop", "MeloX"):
+        for app in ("CantusDesktop", "Cantus"):
             with self.subTest(app=app), tempfile.TemporaryDirectory() as directory:
                 session = ROOT / app / "Core/Playback/Session"
                 source = (session / "PlayerStore.swift").read_text()
@@ -192,7 +192,7 @@ class SongSwitchTests(unittest.TestCase):
                     + STUBS.replace("// SOURCE_METHODS", methods)
                 )
                 executable = Path(directory) / "regression"
-                flags = ["-D", "IOS_LISTEN_TOGETHER"] if app == "MeloX" else []
+                flags = ["-D", "IOS_LISTEN_TOGETHER"] if app == "Cantus" else []
                 compile_result = subprocess.run(
                     ["swiftc", "-parse-as-library", *flags, str(swift), "-o", str(executable)],
                     capture_output=True, text=True,

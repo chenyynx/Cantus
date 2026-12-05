@@ -72,7 +72,7 @@ def convert(weights_path: Path, output_path: Path) -> None:
         compute_precision=ct.precision.FLOAT16,
         minimum_deployment_target=ct.target.iOS18,
     )
-    model.author = "Mojtaba Heydari; Core ML conversion by MeloX"
+    model.author = "Mojtaba Heydari; Core ML conversion by Cantus"
     model.license = "CC BY 4.0"
     model.short_description = (
         "BeatNet generic beat/downbeat activation model for 32-second windows."

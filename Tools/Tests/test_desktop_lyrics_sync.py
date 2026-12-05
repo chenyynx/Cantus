@@ -143,7 +143,7 @@ class DesktopLyricsSyncTests(unittest.TestCase):
             harness = Path(directory) / "Harness.swift"
             harness.write_text(HARNESS)
             executable = Path(directory) / "regression"
-            lyrics = ROOT / "MeloXDesktop/Core/Lyrics"
+            lyrics = ROOT / "CantusDesktop/Core/Lyrics"
             result = subprocess.run(
                 [
                     "xcrun", "swiftc", "-swift-version", "5",

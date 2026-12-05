@@ -7,7 +7,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[2]
-project = root / "MeloX.xcodeproj/project.pbxproj"
+project = root / "Cantus.xcodeproj/project.pbxproj"
 with tempfile.TemporaryDirectory() as temp:
     converted = Path(temp) / "project.plist"
     subprocess.run(["plutil", "-convert", "xml1", "-o", str(converted), str(project)], check=True)
@@ -16,15 +16,15 @@ with tempfile.TemporaryDirectory() as temp:
 objects = data["objects"]
 project_id = data["rootObject"]
 project_object = objects[project_id]
-app_id = next(key for key, value in objects.items() if value.get("isa") == "PBXNativeTarget" and value.get("name") == "MeloX")
+app_id = next(key for key, value in objects.items() if value.get("isa") == "PBXNativeTarget" and value.get("name") == "Cantus")
 
 ids = {name: f"A11D000000000000000000{index:02X}" for index, name in enumerate(
     ["target", "product", "group", "file", "build_file", "sources", "frameworks", "resources", "config_list", "debug", "release", "dependency", "proxy"], start=1
 )}
 assert not any(value in objects for value in ids.values())
 
-objects[ids["product"]] = {"isa": "PBXFileReference", "explicitFileType": "wrapper.cfbundle", "includeInIndex": "0", "path": "MeloXTabletUITests.xctest", "sourceTree": "BUILT_PRODUCTS_DIR"}
-objects[ids["file"]] = {"isa": "PBXFileReference", "lastKnownFileType": "sourcecode.swift", "path": "MeloXTabletUITests.swift", "sourceTree": "<group>"}
+objects[ids["product"]] = {"isa": "PBXFileReference", "explicitFileType": "wrapper.cfbundle", "includeInIndex": "0", "path": "CantusTabletUITests.xctest", "sourceTree": "BUILT_PRODUCTS_DIR"}
+objects[ids["file"]] = {"isa": "PBXFileReference", "lastKnownFileType": "sourcecode.swift", "path": "CantusTabletUITests.swift", "sourceTree": "<group>"}
 objects[ids["group"]] = {"isa": "PBXGroup", "children": [ids["file"]], "path": ".github/ui-tests", "sourceTree": "SOURCE_ROOT"}
 objects[project_object["mainGroup"]]["children"].append(ids["group"])
 objects[project_object["productRefGroup"]]["children"].append(ids["product"])
@@ -38,13 +38,13 @@ settings = {
     "CODE_SIGNING_ALLOWED": "NO",
     "GENERATE_INFOPLIST_FILE": "YES",
     "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
-    "PRODUCT_BUNDLE_IDENTIFIER": "local.MeloXTabletUITests",
+    "PRODUCT_BUNDLE_IDENTIFIER": "local.CantusTabletUITests",
     "PRODUCT_NAME": "$(TARGET_NAME)",
     "SDKROOT": "iphoneos",
     "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
     "SWIFT_VERSION": "5.0",
     "TARGETED_DEVICE_FAMILY": "2",
-    "TEST_TARGET_NAME": "MeloX",
+    "TEST_TARGET_NAME": "Cantus",
 }
 for name in ["debug", "release"]:
     config_settings = dict(settings)
@@ -52,10 +52,10 @@ for name in ["debug", "release"]:
         config_settings["SWIFT_ACTIVE_COMPILATION_CONDITIONS"] = "$(inherited) DEBUG"
     objects[ids[name]] = {"isa": "XCBuildConfiguration", "buildSettings": config_settings, "name": name.title()}
 objects[ids["config_list"]] = {"isa": "XCConfigurationList", "buildConfigurations": [ids["debug"], ids["release"]], "defaultConfigurationIsVisible": "0", "defaultConfigurationName": "Release"}
-objects[ids["proxy"]] = {"isa": "PBXContainerItemProxy", "containerPortal": project_id, "proxyType": "1", "remoteGlobalIDString": app_id, "remoteInfo": "MeloX"}
+objects[ids["proxy"]] = {"isa": "PBXContainerItemProxy", "containerPortal": project_id, "proxyType": "1", "remoteGlobalIDString": app_id, "remoteInfo": "Cantus"}
 objects[ids["dependency"]] = {"isa": "PBXTargetDependency", "target": app_id, "targetProxy": ids["proxy"]}
 objects[ids["target"]] = {
-    "isa": "PBXNativeTarget", "name": "MeloXTabletUITests", "productName": "MeloXTabletUITests",
+    "isa": "PBXNativeTarget", "name": "CantusTabletUITests", "productName": "CantusTabletUITests",
     "productType": "com.apple.product-type.bundle.ui-testing", "productReference": ids["product"],
     "buildConfigurationList": ids["config_list"],
     "buildPhases": [ids["sources"], ids["frameworks"], ids["resources"]],
@@ -65,15 +65,15 @@ project_object["targets"].append(ids["target"])
 project_object.setdefault("attributes", {}).setdefault("TargetAttributes", {})[ids["target"]] = {"CreatedOnToolsVersion": "27.1", "TestTargetID": app_id}
 project.write_bytes(plistlib.dumps(data, sort_keys=False))
 
-scheme_path = root / "MeloX.xcodeproj/xcshareddata/xcschemes/MeloX.xcscheme"
+scheme_path = root / "Cantus.xcodeproj/xcshareddata/xcschemes/Cantus.xcscheme"
 scheme = ET.parse(scheme_path)
 test_action = scheme.getroot().find("TestAction")
 testables = ET.SubElement(test_action, "Testables")
 testable = ET.SubElement(testables, "TestableReference", skipped="NO")
-ET.SubElement(testable, "BuildableReference", BuildableIdentifier="primary", BlueprintIdentifier=ids["target"], BuildableName="MeloXTabletUITests.xctest", BlueprintName="MeloXTabletUITests", ReferencedContainer="container:MeloX.xcodeproj")
+ET.SubElement(testable, "BuildableReference", BuildableIdentifier="primary", BlueprintIdentifier=ids["target"], BuildableName="CantusTabletUITests.xctest", BlueprintName="CantusTabletUITests", ReferencedContainer="container:Cantus.xcodeproj")
 entries = scheme.getroot().find("BuildAction/BuildActionEntries")
 entry = ET.SubElement(entries, "BuildActionEntry", buildForTesting="YES", buildForRunning="NO", buildForProfiling="NO", buildForArchiving="NO", buildForAnalyzing="NO")
-ET.SubElement(entry, "BuildableReference", BuildableIdentifier="primary", BlueprintIdentifier=ids["target"], BuildableName="MeloXTabletUITests.xctest", BlueprintName="MeloXTabletUITests", ReferencedContainer="container:MeloX.xcodeproj")
+ET.SubElement(entry, "BuildableReference", BuildableIdentifier="primary", BlueprintIdentifier=ids["target"], BuildableName="CantusTabletUITests.xctest", BlueprintName="CantusTabletUITests", ReferencedContainer="container:Cantus.xcodeproj")
 ET.indent(scheme, space="   ")
 scheme.write(scheme_path, encoding="utf-8", xml_declaration=True)
-print("Prepared simulator-only MeloXTabletUITests target.")
+print("Prepared simulator-only CantusTabletUITests target.")

@@ -36,7 +36,7 @@ class ReleaseTelegramCaptionTests(unittest.TestCase):
             ],
         }
         caption = fit_caption(
-            "MeloX macOS",
+            "Cantus macOS",
             "v1.0.0",
             details,
             {

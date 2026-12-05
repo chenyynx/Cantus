@@ -1,6 +1,6 @@
 """Exercise the production page cache and snapshot codecs without a simulator.
 
-Set MELOX_GRDB_BUILD_PRODUCTS and MELOX_GRDB_SQLITE_INCLUDE to reuse a macOS
+Set CANTUS_GRDB_BUILD_PRODUCTS and CANTUS_GRDB_SQLITE_INCLUDE to reuse a macOS
 GRDB build; otherwise the harness resolves the project's pinned GRDB version.
 """
 
@@ -15,21 +15,21 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [
-    "MeloX/Core/Storage/PageContentCache.swift",
-    "MeloX/Core/Storage/AppStorageLocations.swift",
-    "MeloX/Core/Models/Account/AccountModels.swift",
-    "MeloX/Core/Models/Music/MusicModels.swift",
-    "MeloXShared/MusicSources/MusicSourceTrackID.swift",
-    "MeloX/Core/Models/Music/SongAudioAvailability.swift",
-    "MeloX/Core/Models/Music/SongCollectionPage.swift",
-    "MeloX/Core/Models/Podcast/PodcastModels.swift",
-    "MeloX/Core/Models/Home/HomePageModels.swift",
-    "MeloX/Core/Models/Home/HomePageResourceModels.swift",
-    "MeloX/Core/Models/Home/HomeSupplementModels.swift",
-    "MeloX/Core/Library/LibraryContentSnapshot.swift",
-    "MeloX/Features/Home/HomeRecommendationFeed.swift",
-    "MeloX/Features/Home/HomeContentSnapshot.swift",
-    "MeloX/Features/Playlist/PlaylistContentSnapshot.swift",
+    "Cantus/Core/Storage/PageContentCache.swift",
+    "Cantus/Core/Storage/AppStorageLocations.swift",
+    "Cantus/Core/Models/Account/AccountModels.swift",
+    "Cantus/Core/Models/Music/MusicModels.swift",
+    "CantusShared/MusicSources/MusicSourceTrackID.swift",
+    "Cantus/Core/Models/Music/SongAudioAvailability.swift",
+    "Cantus/Core/Models/Music/SongCollectionPage.swift",
+    "Cantus/Core/Models/Podcast/PodcastModels.swift",
+    "Cantus/Core/Models/Home/HomePageModels.swift",
+    "Cantus/Core/Models/Home/HomePageResourceModels.swift",
+    "Cantus/Core/Models/Home/HomeSupplementModels.swift",
+    "Cantus/Core/Library/LibraryContentSnapshot.swift",
+    "Cantus/Features/Home/HomeRecommendationFeed.swift",
+    "Cantus/Features/Home/HomeContentSnapshot.swift",
+    "Cantus/Features/Playlist/PlaylistContentSnapshot.swift",
 ]
 
 HARNESS = r'''
@@ -278,7 +278,7 @@ class PageContentCacheTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             harness = directory / "Harness.swift"
-            source = (ROOT / "MeloX/Core/Library/LibraryStore.swift").read_text()
+            source = (ROOT / "Cantus/Core/Library/LibraryStore.swift").read_text()
             methods = []
             for signature in (
                 "func refresh(force:", "private func isCurrentRefresh(", "func clearAccountData()",
@@ -294,13 +294,13 @@ class PageContentCacheTests(unittest.TestCase):
                     end += 1
                 methods.append(source[start:end])
             harness.write_text(HARNESS.replace("// LIBRARY_METHODS", "\n".join(methods)))
-            products = os.environ.get("MELOX_GRDB_BUILD_PRODUCTS")
+            products = os.environ.get("CANTUS_GRDB_BUILD_PRODUCTS")
             if products:
                 executable = directory / "regression"
                 command = [
                     "xcrun", "swiftc", "-parse-as-library", "-swift-version", "5",
                     "-default-isolation", "MainActor", "-I", products,
-                    "-I", os.environ["MELOX_GRDB_SQLITE_INCLUDE"],
+                    "-I", os.environ["CANTUS_GRDB_SQLITE_INCLUDE"],
                     *[str(ROOT / source) for source in SOURCES], str(harness),
                     str(Path(products) / "GRDB.o"), "-o", str(executable),
                 ]
@@ -308,7 +308,7 @@ class PageContentCacheTests(unittest.TestCase):
                 self.assertEqual(compiled.returncode, 0, compiled.stderr)
                 command = [str(executable)]
             else:
-                pin_file = ROOT / "MeloX.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+                pin_file = ROOT / "Cantus.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
                 pins = json.loads(pin_file.read_text())["pins"]
                 grdb = next(pin for pin in pins if pin["identity"] == "grdb.swift")
                 sources = directory / "Sources/Regression"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, Developer ID sign, notarize, and staple the MeloX macOS DMG.
+"""Build, Developer ID sign, notarize, and staple the Cantus macOS DMG.
 
 The tool intentionally keeps GitHub's unsigned build separate from the locally
 notarized cloud-drive artifact. It has no third-party Python dependencies.
@@ -32,24 +32,24 @@ BUILD_DIRECTORY = PROJECT_ROOT / "build"
 BUILD_SCRIPT = PROJECT_ROOT / "build_macos_dmg.sh"
 DEFAULT_APP_PATHS = {
     "arm64": BUILD_DIRECTORY
-    / "DerivedData-macOS-arm64/Build/Products/Release/MeloX Desktop.app",
+    / "DerivedData-macOS-arm64/Build/Products/Release/Cantus Desktop.app",
     "x86_64": BUILD_DIRECTORY
-    / "DerivedData-macOS-x86_64/Build/Products/Release/MeloX Desktop.app",
+    / "DerivedData-macOS-x86_64/Build/Products/Release/Cantus Desktop.app",
 }
 DEFAULT_OUTPUT_DIRECTORY = BUILD_DIRECTORY
 ARCHITECTURE_VARIANTS = {
     "arm64": ("Apple Silicon", "Apple-Silicon"),
     "x86_64": ("Intel", "Intel"),
 }
-ENTITLEMENTS_PATH = PROJECT_ROOT / "MeloXDesktop/MeloXDesktop.entitlements"
+ENTITLEMENTS_PATH = PROJECT_ROOT / "CantusDesktop/CantusDesktop.entitlements"
 TESTFLIGHT_TOOL_PATH = (
     PROJECT_ROOT / "Tools/TestFlightUploader/upload_testflight.py"
 )
 TESTFLIGHT_CREDENTIALS_DIRECTORY = (
     PROJECT_ROOT / "Tools/TestFlightUploader/.credentials"
 )
-EXPECTED_BUNDLE_ID = "azki.moye.MeloX.desktop"
-APP_NAME = "MeloX Desktop"
+EXPECTED_BUNDLE_ID = "azki.moye.Cantus.desktop"
+APP_NAME = "Cantus Desktop"
 
 
 class ReleaseError(RuntimeError):
@@ -250,7 +250,7 @@ def validate_private_key(path: Path) -> None:
 
 
 def resolve_notary_authentication(arguments: argparse.Namespace) -> NotaryAuthentication:
-    profile = arguments.notary_profile or os.environ.get("MELOX_NOTARY_KEYCHAIN_PROFILE")
+    profile = arguments.notary_profile or os.environ.get("CANTUS_NOTARY_KEYCHAIN_PROFILE")
     if profile:
         return NotaryAuthentication(
             description=f"钥匙串配置 {profile}",
@@ -332,7 +332,7 @@ def build_unsigned_apps(architectures: Sequence[str]) -> dict[str, Path]:
     if not BUILD_SCRIPT.is_file():
         raise ReleaseError(f"找不到 macOS 构建脚本: {BUILD_SCRIPT}")
     environment = os.environ.copy()
-    environment["MELOX_MAC_ARCHS"] = " ".join(architectures)
+    environment["CANTUS_MAC_ARCHS"] = " ".join(architectures)
     run_command(
         [str(BUILD_SCRIPT)],
         "构建 macOS 分架构未签名 App",
@@ -462,7 +462,7 @@ def create_and_sign_dmg(
             "/usr/bin/hdiutil",
             "create",
             "-volname",
-            "MeloX",
+            "Cantus",
             "-srcfolder",
             str(staging),
             "-ov",
@@ -624,7 +624,7 @@ def install_output(source: Path, destination: Path, allow_overwrite: bool) -> No
 
 def output_path_for_architecture(output_directory: Path, architecture: str) -> Path:
     file_variant = ARCHITECTURE_VARIANTS[architecture][1]
-    return output_directory / f"MeloX-macOS-{file_variant}-notarized.dmg"
+    return output_directory / f"Cantus-macOS-{file_variant}-notarized.dmg"
 
 
 def run(arguments: argparse.Namespace) -> None:
@@ -698,7 +698,7 @@ def run(arguments: argparse.Namespace) -> None:
 
     temporary_outputs: dict[str, Path] = {}
     submission_ids: dict[str, str] = {}
-    with tempfile.TemporaryDirectory(prefix="melox-mac-release-") as temporary_directory:
+    with tempfile.TemporaryDirectory(prefix="cantus-mac-release-") as temporary_directory:
         temporary_root = Path(temporary_directory)
         for architecture, app_path in app_paths.items():
             variant_name = ARCHITECTURE_VARIANTS[architecture][0]
@@ -740,7 +740,7 @@ def run(arguments: argparse.Namespace) -> None:
 
 def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="本地构建、Developer ID 签名并公证 MeloX macOS DMG"
+        description="本地构建、Developer ID 签名并公证 Cantus macOS DMG"
     )
     parser.add_argument(
         "--architectures",
@@ -757,7 +757,7 @@ def parse_arguments(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--signing-identity",
-        default=os.environ.get("MELOX_MAC_SIGNING_IDENTITY"),
+        default=os.environ.get("CANTUS_MAC_SIGNING_IDENTITY"),
         help="Developer ID Application 证书名称或 SHA-1",
     )
     parser.add_argument(

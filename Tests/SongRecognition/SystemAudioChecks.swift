@@ -1,13 +1,13 @@
 // Standalone checks; these generate PCM fixtures and never start audio capture.
 // Run from the repository root:
 // xcrun swiftc -parse-as-library \
-//   MeloXDesktop/Core/Settings/Recognition/SongRecognitionAudioSource.swift \
-//   MeloXDesktop/Core/Settings/Recognition/SongRecognitionPreferences.swift \
-//   MeloXDesktop/Features/SongRecognition/SongRecognitionSampleBuffer.swift \
-//   MeloXDesktop/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift \
-//   MeloXDesktop/Features/SongRecognition/SongRecognitionAudioRecorder.swift \
-//   Tests/SongRecognition/SystemAudioChecks.swift -o /tmp/melox-system-audio-checks \
-//   && /tmp/melox-system-audio-checks
+//   CantusDesktop/Core/Settings/Recognition/SongRecognitionAudioSource.swift \
+//   CantusDesktop/Core/Settings/Recognition/SongRecognitionPreferences.swift \
+//   CantusDesktop/Features/SongRecognition/SongRecognitionSampleBuffer.swift \
+//   CantusDesktop/Features/SongRecognition/SongRecognitionSystemAudioCapture.swift \
+//   CantusDesktop/Features/SongRecognition/SongRecognitionAudioRecorder.swift \
+//   Tests/SongRecognition/SystemAudioChecks.swift -o /tmp/cantus-system-audio-checks \
+//   && /tmp/cantus-system-audio-checks
 import AVFoundation
 import CoreMedia
 import Foundation
@@ -21,7 +21,7 @@ enum L10n {
 struct SystemAudioChecks {
     @MainActor
     static func main() throws {
-        let domain = "MeloX.SystemAudioChecks.\(UUID().uuidString)"
+        let domain = "Cantus.SystemAudioChecks.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         defer { defaults.removePersistentDomain(forName: domain) }
         let preferences = SongRecognitionPreferences(defaults: defaults)

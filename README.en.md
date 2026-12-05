@@ -1,4 +1,7 @@
-# MeloX
+# Cantus
+
+> Cantus is a modified version of [MeloX](https://github.com/youshen2/MeloX) (© Luoxi Collective, GPL-3.0), restyled after Apple Music.
+
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -14,14 +17,14 @@
 
 [![Telegram Group](https://img.shields.io/badge/Telegram-Join_Group-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/melox_official)
 
-> MeloX is an unofficial open-source project and is not affiliated with, sponsored by, or authorized by NetEase Cloud Music or its related companies. The project is under active development, and APIs or features may stop working when the NetEase Cloud Music service changes.
+> Cantus is an unofficial open-source project and is not affiliated with, sponsored by, or authorized by NetEase Cloud Music or its related companies. The project is under active development, and APIs or features may stop working when the NetEase Cloud Music service changes.
 
 > [!IMPORTANT]
 > **The Apple Watch version is still under development.** Its features, interactions, and data compatibility are not yet stable and should not be treated as production-ready.
 
 ## Disclaimer
 
-This project is developed for learning and research. MeloX adds no restrictions beyond those imposed by GPLv3 on the main application code. Third-party code, assets, and models remain subject to their own licenses. Users are responsible for complying with local laws, the NetEase Cloud Music terms of service, and the copyright requirements of music content.
+This project is developed for learning and research. Cantus adds no restrictions beyond those imposed by GPLv3 on the main application code. Third-party code, assets, and models remain subject to their own licenses. Users are responsible for complying with local laws, the NetEase Cloud Music terms of service, and the copyright requirements of music content.
 
 The project is provided without warranty, as described by its licenses. You assume all risks arising from its use.
 
@@ -29,21 +32,21 @@ Delete downloaded copies within 24 hours.
 
 ## Screenshots
 
-### MeloX Desktop (macOS)
+### Cantus Desktop (macOS)
 
-MeloX Desktop uses a Mac-native sidebar, multi-column content area, and persistent bottom player. Its wider layout keeps browsing, lyrics, and the play queue close at hand. The immersive player combines artwork, word-synced lyrics, playback controls, and volume, and can switch between lyrics and queue sidebars. Synced lyrics can also remain visible beside the Home page.
+Cantus Desktop uses a Mac-native sidebar, multi-column content area, and persistent bottom player. Its wider layout keeps browsing, lyrics, and the play queue close at hand. The immersive player combines artwork, word-synced lyrics, playback controls, and volume, and can switch between lyrics and queue sidebars. Synced lyrics can also remain visible beside the Home page.
 
-The desktop app also provides an autoplay queue, playlist details designed for horizontal space, and direct access to messages, Music Cloud Drive, downloads, and settings. The website provides Developer ID-signed and Apple-notarized DMGs for Apple silicon and Intel. GitHub Releases provide separate unsigned CI builds for both architectures. See the [MeloX website](https://melox.luoxe.cn/) for details and downloads.
+The desktop app also provides an autoplay queue, playlist details designed for horizontal space, and direct access to messages, Music Cloud Drive, downloads, and settings. The website provides Developer ID-signed and Apple-notarized DMGs for Apple silicon and Intel. GitHub Releases provide separate unsigned CI builds for both architectures. See the [Cantus website](https://melox.luoxe.cn/) for details and downloads.
 
 <p align="center">
-  <img src="https://melox.luoxe.cn/mac/home.png" alt="MeloX Desktop Home" width="48%">
-  <img src="https://melox.luoxe.cn/mac/immersive-player.png" alt="MeloX Desktop immersive player" width="48%">
+  <img src="https://melox.luoxe.cn/mac/home.png" alt="Cantus Desktop Home" width="48%">
+  <img src="https://melox.luoxe.cn/mac/immersive-player.png" alt="Cantus Desktop immersive player" width="48%">
   <br>
-  <img src="https://melox.luoxe.cn/mac/lyrics-pane.png" alt="MeloX Desktop lyrics pane" width="48%">
-  <img src="https://melox.luoxe.cn/mac/queue.png" alt="MeloX Desktop play queue" width="48%">
+  <img src="https://melox.luoxe.cn/mac/lyrics-pane.png" alt="Cantus Desktop lyrics pane" width="48%">
+  <img src="https://melox.luoxe.cn/mac/queue.png" alt="Cantus Desktop play queue" width="48%">
   <br>
-  <img src="https://melox.luoxe.cn/mac/playlist.png" alt="MeloX Desktop playlist details" width="48%">
-  <img src="https://melox.luoxe.cn/mac/account.png" alt="MeloX Desktop account" width="48%">
+  <img src="https://melox.luoxe.cn/mac/playlist.png" alt="Cantus Desktop playlist details" width="48%">
+  <img src="https://melox.luoxe.cn/mac/account.png" alt="Cantus Desktop account" width="48%">
 </p>
 
 ### Main Screens
@@ -93,9 +96,9 @@ Inspired by the Xiaomi YU7 Skyline Display.
 
 The templates, visual effects, and original implementation of Text PV come from [PV Tool](https://github.com/DanteAlighieri13210914/pv-tool) by DanteAlighieri13210914 (Copyright © 2026 DanteAlighieri13210914).
 
-MeloX ports this work to native SwiftUI and renders it in real time from lyric playback progress. It currently includes 18 styles, configurable effect intensity and animation speed, and full-screen player support.
+Cantus ports this work to native SwiftUI and renders it in real time from lyric playback progress. It currently includes 18 styles, configurable effect intensity and animation speed, and full-screen player support.
 
-> **License notice:** Text PV templates, effects, and related derivative content are separately governed by the PV Tool [Non-Commercial License](MeloX/Resources/PVTool-LICENSE.txt) and may only be used for non-commercial purposes. The MeloX GPLv3 license does not supersede that license. Commercial products, paid services, and commercial integrations require separate permission from the original author. See the [commercial licensing notice](MeloX/Resources/PVTool-COMMERCIAL.md).
+> **License notice:** Text PV templates, effects, and related derivative content are separately governed by the PV Tool [Non-Commercial License](Cantus/Resources/PVTool-LICENSE.txt) and may only be used for non-commercial purposes. The Cantus GPLv3 license does not supersede that license. Commercial products, paid services, and commercial integrations require separate permission from the original author. See the [commercial licensing notice](Cantus/Resources/PVTool-COMMERCIAL.md).
 
 <p align="center">
   <img src="docs/screenshots/8.png" alt="Text PV lyrics" width="60%">
@@ -305,7 +308,7 @@ The watch app currently supports independent sign-in, search, daily recommendati
 
 Smart AutoMix uses a Core ML conversion of the general-purpose [BeatNet](https://github.com/mjhydri/BeatNet) model by Mojtaba Heydari to analyze beats, downbeats, tempo, and opening energy on device.
 
-MeloX uses a fixed 32-second window and an FP16 Core ML ML Program. MeloX performs feature extraction and temporal decoding on device. The model is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [BeatNet model notice](MeloX/Resources/Models/BeatNet/BeatNet-NOTICE.md) for conversion and attribution details.
+Cantus uses a fixed 32-second window and an FP16 Core ML ML Program. Cantus performs feature extraction and temporal decoding on device. The model is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [BeatNet model notice](Cantus/Resources/Models/BeatNet/BeatNet-NOTICE.md) for conversion and attribution details.
 
 ## Requirements
 
@@ -321,17 +324,17 @@ MeloX uses a fixed 32-second window and an FP16 Core ML ML Program. MeloX perfor
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/youshen2/MeloX.git MeloX
-   cd MeloX
+   git clone https://github.com/youshen2/MeloX.git Cantus
+   cd Cantus
    ```
 
 2. Open the project in Xcode:
 
    ```bash
-   open MeloX.xcodeproj
+   open Cantus.xcodeproj
    ```
 
-3. Select the `MeloX` target for mobile or `MeloX Desktop` for Mac. Set your development team under Signing & Capabilities and, if necessary, replace the Bundle Identifier with a unique value.
+3. Select the `Cantus` target for mobile or `Cantus Desktop` for Mac. Set your development team under Signing & Capabilities and, if necessary, replace the Bundle Identifier with a unique value.
 
 4. Select a compatible iPhone, iPad, Mac, or simulator, then build and run.
 
@@ -341,7 +344,7 @@ No additional backend service or third-party API endpoint is required.
 
 ```text
 .
-├── MeloX/
+├── Cantus/
 │   ├── App/                  # App entry points, root views, and app navigation
 │   ├── Core/
 │   │   ├── Artwork/          # Artwork color and visual data
@@ -363,13 +366,13 @@ No additional backend service or third-party API endpoint is required.
 │   │   └── Media/            # Artwork, media cards, and track rows
 │   ├── Resources/            # Fonts, Core ML models, and licenses
 │   └── Assets.xcassets/      # App icons, accent colors, and image assets
-├── MeloXDesktop/             # Native Mac desktop app
+├── CantusDesktop/             # Native Mac desktop app
 │   ├── App/                  # Desktop windows, commands, and navigation
 │   ├── Core/                 # Desktop state, playback, and storage
 │   ├── Features/             # Desktop Home, details, player, and settings
 │   └── Shared/               # Desktop media cards and shared views
-├── MeloXLocalization/        # Shared semantic localization APIs for iOS, macOS, and watchOS
-└── MeloXWatch/               # Independent Apple Watch app (in development)
+├── CantusLocalization/        # Shared semantic localization APIs for iOS, macOS, and watchOS
+└── CantusWatch/               # Independent Apple Watch app (in development)
     ├── Playback/             # Watch player, queue, and state restoration
     ├── Player/               # Now Playing, live queue, and playback modes
     ├── Lyrics/               # Synchronized watch lyrics
@@ -380,13 +383,13 @@ No additional backend service or third-party API endpoint is required.
 
 - NetEase Cloud Music does not publicly guarantee long-term API stability. Server changes may break individual features.
 - Preview access, full playback, quality levels, and regional availability depend on the NetEase Cloud Music account, licensing, and server policy.
-- MeloX is not intended to bypass payment, copyright, or regional restrictions.
+- Cantus is not intended to bypass payment, copyright, or regional restrictions.
 - The Apple Watch version remains under development and does not yet guarantee complete features or data compatibility.
 - macOS DMGs on GitHub Releases are unsigned CI builds. Download Developer ID-signed and Apple-notarized builds from the website.
 
 ## Shareholders
 
-Thanks to the following shareholder for supporting MeloX. The list is for acknowledgement only and is not ranked.
+Thanks to the following shareholder for supporting Cantus. The list is for acknowledgement only and is not ranked.
 
 - J1 Champ1on
 
@@ -403,9 +406,9 @@ The code and resources from these projects remain subject to their original lice
 
 ## License
 
-The main MeloX application code is released under the [GNU General Public License version 3](LICENSE). When copying, modifying, or distributing this project, comply with the license requirements for source availability, copyright notices, and distribution under the same license. The `LICENSE` file is authoritative.
+The main Cantus application code is released under the [GNU General Public License version 3](LICENSE). When copying, modifying, or distributing this project, comply with the license requirements for source availability, copyright notices, and distribution under the same license. The `LICENSE` file is authoritative.
 
 Third-party code, assets, and models remain subject to their respective licenses, including:
 
-- PV Tool-derived content uses the [Non-Commercial License](MeloX/Resources/PVTool-LICENSE.txt). It is limited to non-commercial use; commercial use requires separate permission from the original author.
-- The BeatNet general-purpose model and its Core ML conversion use the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license. Use and redistribution must preserve appropriate attribution, a link to the license, and a description of changes. See the [conversion and attribution notice](MeloX/Resources/Models/BeatNet/BeatNet-NOTICE.md).
+- PV Tool-derived content uses the [Non-Commercial License](Cantus/Resources/PVTool-LICENSE.txt). It is limited to non-commercial use; commercial use requires separate permission from the original author.
+- The BeatNet general-purpose model and its Core ML conversion use the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) license. Use and redistribution must preserve appropriate attribution, a link to the license, and a description of changes. See the [conversion and attribution notice](Cantus/Resources/Models/BeatNet/BeatNet-NOTICE.md).

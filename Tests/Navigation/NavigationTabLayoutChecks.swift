@@ -3,14 +3,14 @@ import Foundation
 @main
 struct NavigationTabLayoutChecks {
     @MainActor static func main() {
-        let suite = "MeloX.NavigationTabLayoutChecks.\(UUID().uuidString)"
+        let suite = "Cantus.NavigationTabLayoutChecks.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
 
         // Music was promoted to the tab bar and a library page was moved onto Home.
-        defaults.set(["albums", "cloud"], forKey: "melox.navigation.separatedLibraryPages")
-        defaults.set(["recommended", "libraryAlbums", "podcasts"], forKey: "melox.navigation.homeTabOrder")
-        defaults.set(["home", "libraryCloud", "music", "library", "explore", "search"], forKey: "melox.navigation.tabOrder")
+        defaults.set(["albums", "cloud"], forKey: "cantus.navigation.separatedLibraryPages")
+        defaults.set(["recommended", "libraryAlbums", "podcasts"], forKey: "cantus.navigation.homeTabOrder")
+        defaults.set(["home", "libraryCloud", "music", "library", "explore", "search"], forKey: "cantus.navigation.tabOrder")
         let layout = NavigationTabLayout(defaults: defaults)
         precondition(layout[.home].visibleItems == [.recommended, .libraryAlbums, .podcasts])
         precondition(layout[.tabBar].visibleItems == [.home, .libraryCloud, .music, .library, .explore])

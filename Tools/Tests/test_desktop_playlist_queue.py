@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 # Keep inspectable artifacts outside the checkout; no recursive deletion.
-ARTIFACTS = Path(tempfile.gettempdir()) / "melox-tests.noindex"
+ARTIFACTS = Path(tempfile.gettempdir()) / "cantus-tests.noindex"
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
 
@@ -129,13 +129,13 @@ enum Failure: Error { case offline }
 class PlaylistQueueTests(unittest.TestCase):
     def test_complete_playlist_queue(self):
         source = HARNESS.replace("// COLLECTION", method(
-            "MeloXDesktop/Core/Networking/NeteaseAPI.swift", "    func songDetailsCollection("))
+            "CantusDesktop/Core/Networking/NeteaseAPI.swift", "    func songDetailsCollection("))
         source = source.replace("// PLAYLIST", method(
-            "MeloXDesktop/Features/Detail/DesktopPlaylistDetailView.swift", "    private func playAll("))
+            "CantusDesktop/Features/Detail/DesktopPlaylistDetailView.swift", "    private func playAll("))
         source = source.replace("// ROW", method(
-            "MeloXDesktop/Shared/DesktopTrackRow.swift", "    private func playSong("))
+            "CantusDesktop/Shared/DesktopTrackRow.swift", "    private func playSong("))
         # Keep artifacts for inspection; never recursively remove directories.
-        path = Path(tempfile.mkdtemp(prefix="melox-queue-checks-", dir=ARTIFACTS))
+        path = Path(tempfile.mkdtemp(prefix="cantus-queue-checks-", dir=ARTIFACTS))
         (path / "Checks.swift").write_text(source)
         subprocess.run(["swiftc", "-parse-as-library", str(path / "Checks.swift"),
                         "-o", str(path / "checks")], check=True)

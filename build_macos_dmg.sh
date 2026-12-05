@@ -3,23 +3,23 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="${BUILD_DIR:-$ROOT/build}"
-PROJECT="$ROOT/MeloX.xcodeproj"
-SCHEME="MeloX Desktop"
-APP_NAME="MeloX Desktop"
+PROJECT="$ROOT/Cantus.xcodeproj"
+SCHEME="Cantus Desktop"
+APP_NAME="Cantus Desktop"
 RELEASE_NOTES_PATH="$BUILD/ReleaseNotes.json"
 RELEASE_NOTES_MARKDOWN_PATH="$BUILD/ReleaseNotes.md"
 
-read -r -a ARCHITECTURES <<< "${MELOX_MAC_ARCHS:-arm64 x86_64}"
+read -r -a ARCHITECTURES <<< "${CANTUS_MAC_ARCHS:-arm64 x86_64}"
 if [[ "${#ARCHITECTURES[@]}" -eq 0 ]]; then
-  echo "MELOX_MAC_ARCHS requires at least one architecture / 至少需要一个架构"
+  echo "CANTUS_MAC_ARCHS requires at least one architecture / 至少需要一个架构"
   exit 1
 fi
 
 mkdir -p "$BUILD"
 rm -f -- \
-  "$BUILD/MeloX-macOS.dmg" \
-  "$BUILD/MeloX-macOS-Apple-Silicon.dmg" \
-  "$BUILD/MeloX-macOS-Intel.dmg" \
+  "$BUILD/Cantus-macOS.dmg" \
+  "$BUILD/Cantus-macOS-Apple-Silicon.dmg" \
+  "$BUILD/Cantus-macOS-Intel.dmg" \
   "$RELEASE_NOTES_PATH" \
   "$RELEASE_NOTES_MARKDOWN_PATH"
 
@@ -43,7 +43,7 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
 
   DERIVED_DATA="$BUILD/DerivedData-macOS-$ARCHITECTURE"
   STAGING="$BUILD/DMG-$ARCHITECTURE"
-  DMG_PATH="$BUILD/MeloX-macOS-$FILE_VARIANT.dmg"
+  DMG_PATH="$BUILD/Cantus-macOS-$FILE_VARIANT.dmg"
 
   rm -rf -- "$DERIVED_DATA" "$STAGING"
   rm -f -- "$DMG_PATH"
@@ -78,8 +78,8 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
   fi
 
   ACTUAL_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Contents/Info.plist")"
-  if [[ "$ACTUAL_BUNDLE_ID" != "azki.moye.MeloX.desktop" ]]; then
-    echo "Incorrect MeloX Desktop Bundle ID / Bundle ID 不正确：$ACTUAL_BUNDLE_ID"
+  if [[ "$ACTUAL_BUNDLE_ID" != "azki.moye.Cantus.desktop" ]]; then
+    echo "Incorrect Cantus Desktop Bundle ID / Bundle ID 不正确：$ACTUAL_BUNDLE_ID"
     exit 1
   fi
 
@@ -87,7 +87,7 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
   EXECUTABLE_PATH="$APP_PATH/Contents/MacOS/$EXECUTABLE_NAME"
   ACTUAL_ARCHITECTURES="$(lipo -archs "$EXECUTABLE_PATH")"
   if [[ "$ACTUAL_ARCHITECTURES" != "$ARCHITECTURE" ]]; then
-    echo "Incorrect MeloX Desktop $VARIANT_NAME architecture / 架构不正确：expected / 期望 $ARCHITECTURE, actual / 实际 $ACTUAL_ARCHITECTURES"
+    echo "Incorrect Cantus Desktop $VARIANT_NAME architecture / 架构不正确：expected / 期望 $ARCHITECTURE, actual / 实际 $ACTUAL_ARCHITECTURES"
     exit 1
   fi
 
@@ -114,12 +114,12 @@ for ARCHITECTURE in "${ARCHITECTURES[@]}"; do
     --force \
     --deep \
     --sign - \
-    --entitlements "$ROOT/MeloXDesktop/MeloXDesktop.entitlements" \
+    --entitlements "$ROOT/CantusDesktop/CantusDesktop.entitlements" \
     "$STAGED_APP"
   codesign --verify --deep --strict "$STAGED_APP"
 
   hdiutil create \
-    -volname "MeloX" \
+    -volname "Cantus" \
     -srcfolder "$STAGING" \
     -ov \
     -format UDZO \

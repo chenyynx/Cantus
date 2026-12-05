@@ -67,7 +67,7 @@ def github_api_get(
         headers={
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {token}",
-            "User-Agent": "MeloX-CI-Commit-Summary",
+            "User-Agent": "Cantus-CI-Commit-Summary",
             "X-GitHub-Api-Version": "2022-11-28",
         },
     )
@@ -258,7 +258,7 @@ def format_summary(
     )
     footer = [
         f"Website / 官网：{website_url}",
-        "Discover MeloX and share it with friends! / 欢迎了解并分享 MeloX！",
+        "Discover Cantus and share it with friends! / 欢迎了解并分享 Cantus！",
         f"Repository / 仓库：{repository}",
         f"Details / 详情：{run_url}",
     ]
@@ -273,7 +273,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--repository", required=True)
     parser.add_argument("--workflow", default="build-unsigned.yml")
     parser.add_argument("--build-job-name", default=DEFAULT_BUILD_JOB_NAME)
-    parser.add_argument("--project", default="MeloX")
+    parser.add_argument("--project", default="Cantus")
     parser.add_argument("--fallback-sha", default="")
     parser.add_argument("--previous-sha")
     parser.add_argument("--run-url", required=True)

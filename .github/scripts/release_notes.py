@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Parse the bilingual platform sections in MeloX's release notes."""
+"""Parse the bilingual platform sections in Cantus's release notes."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ LOCALE_HEADINGS = {
     "zh-Hans": "简体中文",
     "en": "English",
 }
-DOCUMENT_TITLE = "MeloX Release Notes / MeloX 更新日志"
+DOCUMENT_TITLE = "Cantus Release Notes / Cantus 更新日志"
 HEADING_PATTERN = re.compile(r"^(?P<level>#{1,6})\s+(?P<title>.+?)\s*$")
 
 LocalizedEntries = dict[str, list[str]]

@@ -223,9 +223,9 @@ class LyricsSmoothnessAndCascadeTests(unittest.TestCase):
     def test_ios_clock_refresh_and_planner(self):
         self._compile_and_run(
             [
-                ROOT / "MeloX/Core/Playback/Session/PlaybackTimelineClock.swift",
-                ROOT / "MeloX/Core/Settings/Lyrics/LyricsRefreshRate.swift",
-                ROOT / "MeloX/Core/Lyrics/AppleMusicLyricsLinePositionPlanner.swift",
+                ROOT / "Cantus/Core/Playback/Session/PlaybackTimelineClock.swift",
+                ROOT / "Cantus/Core/Settings/Lyrics/LyricsRefreshRate.swift",
+                ROOT / "Cantus/Core/Lyrics/AppleMusicLyricsLinePositionPlanner.swift",
             ],
             COMMON_HARNESS + IOS_MAIN,
             extra_flags=("-default-isolation", "MainActor"),
@@ -234,9 +234,9 @@ class LyricsSmoothnessAndCascadeTests(unittest.TestCase):
     def test_macos_clock_refresh_and_planner(self):
         self._compile_and_run(
             [
-                ROOT / "MeloXDesktop/Core/Playback/Session/PlaybackTimelineClock.swift",
-                ROOT / "MeloXDesktop/Core/Settings/Lyrics/LyricsRefreshRate.swift",
-                ROOT / "MeloXDesktop/Core/Lyrics/AppleMusicLyricsLinePositionPlanner.swift",
+                ROOT / "CantusDesktop/Core/Playback/Session/PlaybackTimelineClock.swift",
+                ROOT / "CantusDesktop/Core/Settings/Lyrics/LyricsRefreshRate.swift",
+                ROOT / "CantusDesktop/Core/Lyrics/AppleMusicLyricsLinePositionPlanner.swift",
             ],
             COMMON_HARNESS + MACOS_MAIN,
             extra_flags=("-default-isolation", "MainActor"),
@@ -245,7 +245,7 @@ class LyricsSmoothnessAndCascadeTests(unittest.TestCase):
     def test_melisma_continuous_emphasis_envelope(self):
         self._compile_and_run(
             [
-                ROOT / "vendor/MeloXLyricsRenderer/Sources/MobileMelismaKit/Motion.swift",
+                ROOT / "vendor/CantusLyricsRenderer/Sources/MobileMelismaKit/Motion.swift",
             ],
             MELISMA_MOTION_HARNESS,
         )

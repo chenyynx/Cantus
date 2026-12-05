@@ -6,12 +6,12 @@ caption_file="$2"
 
 case "$platform" in
   ios)
-    first="telegram-assets/MeloX-iOS-unsigned.ipa"
-    second="telegram-assets/MeloX-iOS-no-watch-unsigned.ipa"
+    first="telegram-assets/Cantus-iOS-unsigned.ipa"
+    second="telegram-assets/Cantus-iOS-no-watch-unsigned.ipa"
     ;;
   macos)
-    first="telegram-assets/MeloX-macOS-Apple-Silicon.dmg"
-    second="telegram-assets/MeloX-macOS-Intel.dmg"
+    first="telegram-assets/Cantus-macOS-Apple-Silicon.dmg"
+    second="telegram-assets/Cantus-macOS-Intel.dmg"
     ;;
   *)
     echo "::error::Unknown artifact platform: $platform" >&2

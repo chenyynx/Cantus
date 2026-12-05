@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Generate metadata for the Markdown release notes bundled with MeloX."""
+"""Generate metadata for the Markdown release notes bundled with Cantus."""
 
 from __future__ import annotations
 
@@ -245,7 +245,7 @@ def main() -> int:
     )
     entry_count = len(entries["zh-Hans"])
     print(
-        f"Generated / 已生成 MeloX {payload['version']} "
+        f"Generated / 已生成 Cantus {payload['version']} "
         f"{PLATFORM_HEADINGS[arguments.platform]} release notes / 更新日志: "
         f"{range_description}; {entry_count} translated entries / 双语条目 "
         f"from {arguments.notes}"

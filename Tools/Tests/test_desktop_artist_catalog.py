@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGES = ROOT / "MeloXDesktop/Features/Detail/DesktopArtistCatalogPages.swift"
+PAGES = ROOT / "CantusDesktop/Features/Detail/DesktopArtistCatalogPages.swift"
 
 HARNESS = r"""
 import Foundation

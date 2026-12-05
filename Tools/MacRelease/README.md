@@ -1,9 +1,9 @@
-# MeloX macOS 本地签名公证
+# Cantus macOS 本地签名公证
 
 GitHub Actions 继续发布未签名 DMG，但 Apple 芯片和 Intel 分别构建，不使用 Universal 二进制。网盘发布使用本工具生成的两份产物：
 
-- `build/MeloX-macOS-Apple-Silicon-notarized.dmg`：Apple 芯片（M 系列，`arm64`）。
-- `build/MeloX-macOS-Intel-notarized.dmg`：Intel（`x86_64`）。
+- `build/Cantus-macOS-Apple-Silicon-notarized.dmg`：Apple 芯片（M 系列，`arm64`）。
+- `build/Cantus-macOS-Intel-notarized.dmg`：Intel（`x86_64`）。
 
 默认流程只有在两份 DMG 都完成 Developer ID 签名、Apple 公证、票据装订和 Gatekeeper 验证后，才会将它们写入最终输出目录。使用 `--architectures` 显式只选一个架构时，则只处理该产物。
 
@@ -26,7 +26,7 @@ python3 Tools/MacRelease/build_macos_release.py
 
 ```bash
 python3 Tools/MacRelease/build_macos_release.py \
-  --notary-profile MeloX-notary
+  --notary-profile Cantus-notary
 ```
 
 如果只需要某一架构，可显式指定：

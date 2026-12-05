@@ -1,4 +1,4 @@
-# MeloX iPad 布局与验证
+# Cantus iPad 布局与验证
 
 iPad 的常规宽度窗口使用原生侧栏和底部播放条，内容尺寸根据当前窗口计算。
 
@@ -23,7 +23,7 @@ UI 检查覆盖侧栏分类、账号固定底栏与列表滚动、歌词/队列�
 
 ```sh
 mkdir -p build
-xcrun swiftc MeloX/Features/Player/NowPlaying/Tablet/NowPlayingTabletLayout.swift MeloX/Features/MusicCollection/MusicCollectionDetailMetrics.swift MeloX/Features/Explore/ExploreFeaturedMetrics.swift .github/scripts/ValidateTabletLayout.swift -o build/validate-tablet-layout
+xcrun swiftc Cantus/Features/Player/NowPlaying/Tablet/NowPlayingTabletLayout.swift Cantus/Features/MusicCollection/MusicCollectionDetailMetrics.swift Cantus/Features/Explore/ExploreFeaturedMetrics.swift .github/scripts/ValidateTabletLayout.swift -o build/validate-tablet-layout
 build/validate-tablet-layout
 ```
 
@@ -31,7 +31,7 @@ build/validate-tablet-layout
 
 ```sh
 python3 .github/scripts/prepare_ipad_ui_tests.py
-xcodebuild test -project MeloX.xcodeproj -scheme MeloX -configuration Debug -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=27.0' -derivedDataPath build/DerivedData-UI -resultBundlePath build/ipad-ui.xcresult -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' DEVELOPMENT_TEAM=''
+xcodebuild test -project Cantus.xcodeproj -scheme Cantus -configuration Debug -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=27.0' -derivedDataPath build/DerivedData-UI -resultBundlePath build/ipad-ui.xcresult -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' DEVELOPMENT_TEAM=''
 xcrun xcresulttool export attachments --path build/ipad-ui.xcresult --output-path build/screenshots
 xcrun xcresulttool get test-results summary --path build/ipad-ui.xcresult
 ```

@@ -23,7 +23,7 @@ class CICommitSummaryTests(unittest.TestCase):
             "youshen2/MeloX",
             "https://example.com/actions/101",
             "https://melox.luoxe.cn/",
-            "MeloX macOS",
+            "Cantus macOS",
         )
 
         self.assertLessEqual(telegram_length(summary), CAPTION_LIMIT)

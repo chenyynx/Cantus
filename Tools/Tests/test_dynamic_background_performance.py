@@ -204,9 +204,9 @@ class DynamicBackgroundPerformanceTests(unittest.TestCase):
     def test_ios_dynamic_background_optimizations(self):
         self._compile_and_run(
             [
-                ROOT / "MeloX/Core/Playback/Analysis/PlaybackAudioSpectrum.swift",
-                ROOT / "MeloX/Features/Player/NowPlaying/FlowingLightMotionField.swift",
-                ROOT / "MeloX/Features/Player/NowPlaying/AppleMusicBackdrop/AppleMusicBackdropShader.swift",
+                ROOT / "Cantus/Core/Playback/Analysis/PlaybackAudioSpectrum.swift",
+                ROOT / "Cantus/Features/Player/NowPlaying/FlowingLightMotionField.swift",
+                ROOT / "Cantus/Features/Player/NowPlaying/AppleMusicBackdrop/AppleMusicBackdropShader.swift",
             ],
             IOS_BACKGROUND_HARNESS,
         )
@@ -214,10 +214,10 @@ class DynamicBackgroundPerformanceTests(unittest.TestCase):
     def test_macos_dynamic_background_optimizations(self):
         self._compile_and_run(
             [
-                ROOT / "MeloXDesktop/Features/Player/Background/DesktopFlowingLightMotionField.swift",
-                ROOT / "MeloXDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicPinchMesh.swift",
-                ROOT / "MeloXDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicWarpField.swift",
-                ROOT / "MeloXDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicBackdropShader.swift",
+                ROOT / "CantusDesktop/Features/Player/Background/DesktopFlowingLightMotionField.swift",
+                ROOT / "CantusDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicPinchMesh.swift",
+                ROOT / "CantusDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicWarpField.swift",
+                ROOT / "CantusDesktop/Features/Player/Background/AppleMusicBackdrop/DesktopAppleMusicBackdropShader.swift",
             ],
             MACOS_BACKGROUND_HARNESS,
         )
