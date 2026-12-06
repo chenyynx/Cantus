@@ -16,11 +16,13 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             if let activeSection {
-                if availableSections.count > 1 {
-                    sectionPicker(selection: Binding(get: { activeSection }, set: { selectedSection = $0 }))
-                }
                 sectionContent(for: activeSection)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .safeAreaBar(edge: .top) {
+                        if availableSections.count > 1 {
+                            sectionPicker(selection: Binding(get: { activeSection }, set: { selectedSection = $0 }))
+                        }
+                    }
             } else {
                 ContentUnavailableView(
                     "ui.home.no_visible_pages", systemImage: "house",
@@ -47,7 +49,6 @@ struct HomeView: View {
             .pickerStyle(.segmented)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(.background)
         } else {
             Picker("ui.home.section_picker", selection: selection) {
                 ForEach(availableSections) { section in
@@ -62,7 +63,6 @@ struct HomeView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background)
         }
     }
 
