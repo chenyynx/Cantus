@@ -15,8 +15,8 @@ struct ExploreCategoryPicker: View {
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
                     .controlSize(.small)
-                    .tint(category == selection ? .accentColor : Color.secondary.opacity(0.14))
-                    .foregroundStyle(category == selection ? .white : .primary)
+                    .tint(category == selection ? Color.primary : Color.secondary.opacity(0.14))
+                    .foregroundStyle(category == selection ? Color(uiColor: .systemBackground) : .primary)
                     .accessibilityAddTraits(category == selection ? .isSelected : [])
                 }
             }
@@ -108,17 +108,18 @@ struct ExplorePlaylistCardView: View {
                 .overlay(alignment: .topTrailing) {
                     if showsPlayCount, playlist.playCount > 0 {
                         Label(playCountText(playlist.playCount), systemImage: "play.fill")
-                            .font(.caption2.weight(.semibold))
+                            .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 5)
-                            .background(.black.opacity(0.48), in: .capsule)
-                            .padding(8)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(.ultraThinMaterial, in: .capsule)
+                            .environment(\.colorScheme, .dark)
+                            .padding(6)
                     }
                 }
 
             Text(playlist.name)
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.primary)
                 .lineLimit(2)
 

@@ -7,7 +7,7 @@ struct ExploreFeaturedMetrics {
     var isTablet = false
 
     var usesPortraitCards: Bool { isTablet || viewport.width >= 600 }
-    var horizontalPadding: CGFloat { usesPortraitCards ? 24 : 16 }
+    var horizontalPadding: CGFloat { usesPortraitCards ? 24 : 20 }
     var spacing: CGFloat { usesPortraitCards ? 20 : 16 }
     var aspectRatio: CGFloat { usesPortraitCards ? 0.75 : 1.55 }
     var featuredCount: Int { usesPortraitCards ? max(4, visibleCardCount) : 1 }
