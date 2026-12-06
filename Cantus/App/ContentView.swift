@@ -529,7 +529,7 @@ struct ContentView: View {
         case .recommended:
             HomeRecommendedView()
                 .navigationTitle("ui.navigation.recommended")
-                .navigationBarTitleDisplayMode(.large)
+                .toolbarTitleDisplayMode(.inlineLarge)
         case .music:
             MusicReleasesView()
                 .navigationTitle("ui.navigation.music")

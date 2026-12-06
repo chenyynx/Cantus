@@ -24,7 +24,7 @@ struct PodcastCategoryView: View {
             }
         }
         .navigationTitle(category.localizedName)
-        .navigationBarTitleDisplayMode(.large)
+        .toolbarTitleDisplayMode(.inlineLarge)
         .task(id: reloadToken) {
             guard podcasts.isEmpty else { return }
             await load(reset: true)

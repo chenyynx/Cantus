@@ -30,7 +30,7 @@ struct ToplistsView: View {
             }
         }
         .navigationTitle("ui.toplists.title")
-        .navigationBarTitleDisplayMode(.large)
+        .toolbarTitleDisplayMode(.inlineLarge)
         .task(id: reloadToken) {
             guard playlists.isEmpty else { return }
             await load()
