@@ -215,7 +215,7 @@ jobs:
       - select_run
       - build
     if: >-
-      needs.select_run.outputs.should_build == 'true' &&
+      vars.ENABLE_TELEGRAM == 'true' && needs.select_run.outputs.should_build == 'true' &&
       needs.build.result == 'success' &&
       !startsWith(github.ref, 'refs/tags/v') &&
       (github.event_name != 'pull_request' ||
@@ -514,7 +514,7 @@ jobs:
       - build
       - release
     if: >-
-      startsWith(github.ref, 'refs/tags/v') &&
+      vars.ENABLE_TELEGRAM == 'true' && startsWith(github.ref, 'refs/tags/v') &&
       needs.build.result == 'success' &&
       needs.release.result == 'success'
     runs-on: ubuntu-latest
