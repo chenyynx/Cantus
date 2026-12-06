@@ -36,6 +36,7 @@ struct ExploreView: View {
         if showsNavigationTitle {
             content
                 .navigationTitle("ui.navigation.discover")
+                .toolbarTitleDisplayMode(.inlineLarge)
         } else {
             content
         }

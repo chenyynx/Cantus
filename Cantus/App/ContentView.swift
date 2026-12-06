@@ -533,6 +533,7 @@ struct ContentView: View {
         case .music:
             MusicReleasesView()
                 .navigationTitle("ui.navigation.music")
+                .toolbarTitleDisplayMode(.inlineLarge)
         case .podcasts:
             PodcastHomeView()
         case .explore:
