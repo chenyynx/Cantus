@@ -17,7 +17,7 @@ struct SearchTabConfiguration: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .searchable(text: $search.query, isPresented: $search.isPresented, placement: .navigationBarDrawer(displayMode: .always),  // AM：搜索框常驻大标题下方 prompt: "ui.search.prompt")
+            .searchable(text: $search.query, isPresented: $search.isPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "ui.search.prompt")  // AM：搜索框常驻大标题下方
             .searchSuggestions {
                 if search.sourceID.isEmpty, settings.searchSuggestionsEnabled {
                     ForEach(search.suggestions, id: \.self) { suggestion in

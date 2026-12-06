@@ -14,7 +14,8 @@ struct SearchDiscoveryView: View {
     var body: some View {
         ScrollView {
             // AM：搜索框下 12pt 直接是分类宫格，无标题、无推荐货架
-            LazyVGrid(columns: columns, spacing: 11.5)   // AM 实测 27–28px ÷ 2.404 = 11.2–11.6pt {
+            // AM 实测 27–28px ÷ 2.404 = 11.2–11.6pt
+            LazyVGrid(columns: columns, spacing: 11.5) {
                 ForEach(visibleCategories) { category in
                     NavigationLink(value: category.route) {
                         SearchCategoryCard(
