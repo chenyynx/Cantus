@@ -14,9 +14,9 @@ struct AppUpdateResult: Equatable, Sendable {
 }
 
 enum AppUpdateService {
-    nonisolated static let repositoryURL = URL(string: "https://github.com/youshen2/MeloX")!
+    nonisolated static let repositoryURL = URL(string: "https://github.com/chenyynx/Cantus")!
     private nonisolated static let releasesURL = URL(
-        string: "https://api.github.com/repos/youshen2/MeloX/releases?per_page=100"
+        string: "https://api.github.com/repos/chenyynx/Cantus/releases?per_page=100"
     )!
 
     nonisolated static func checkLatestRelease(currentVersion: String) async throws -> AppUpdateResult {
