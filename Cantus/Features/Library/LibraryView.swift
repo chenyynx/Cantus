@@ -33,20 +33,7 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            if !showsNavigationTitle, fixedPage == nil, availablePages.count > 1 {
-                Group {
-                    if availablePages.count > 4, horizontalSizeClass == .compact {
-                        pagePicker.pickerStyle(.menu)
-                    } else {
-                        pagePicker.pickerStyle(.segmented)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(.background)
-            }
-
+        Group {
             if availablePages.isEmpty {
                 ContentUnavailableView(
                     "ui.library.no_visible_pages",
@@ -66,11 +53,24 @@ struct LibraryView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .safeAreaBar(edge: .top) {
+            if !showsNavigationTitle, fixedPage == nil, availablePages.count > 1 {
+                Group {
+                    if availablePages.count > 4, horizontalSizeClass == .compact {
+                        pagePicker.pickerStyle(.menu)
+                    } else {
+                        pagePicker.pickerStyle(.segmented)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+        }
         .libraryNavigationTitle(
             fixedPage.map { AppTab(libraryPage: $0).title }
                 ?? L10n.string("ui.navigation.library"),
             isPresented: showsNavigationTitle,
-            usesInlineTitle: fixedPage == nil && availablePages.count > 1
+            usesInlineTitle: false
         )
         .librarySearchable(
             text: $searchQuery,
