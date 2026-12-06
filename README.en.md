@@ -401,6 +401,7 @@ Thanks to the following shareholder for supporting Cantus. The list is for ackno
 - [DanteAlighieri13210914/pv-tool](https://github.com/DanteAlighieri13210914/pv-tool): original Text PV templates and visual effects.
 - [dimitris-c/AudioStreaming](https://github.com/dimitris-c/AudioStreaming): Audio streaming engine for iOS and macOS.
 - [mjhydri/BeatNet](https://github.com/mjhydri/BeatNet): beat, downbeat, and tempo analysis model used by AutoMix.
+- [Wow-CaiCai/Coda](https://github.com/Wow-CaiCai/Coda) (AGPL-3.0): the flowing-light effect on the Home cards (Daily, Top 50, …) is ported from its `FlowingMixArtwork`.
 
 The code and resources from these projects remain subject to their original licenses.
 
