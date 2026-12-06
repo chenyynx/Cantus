@@ -78,6 +78,36 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// 流光卡配色：4 个由暗到亮的色阶 + 高光
+    var flowPalette: HomeFlowPalette {
+        switch self {
+        case .dailySongs:
+            HomeFlowPalette([0x5E0F2A, 0xB3203F, 0xE8455A, 0xF58A6E], highlight: 0xFFC2A8)
+        case .hotSongs:
+            HomeFlowPalette([0x6B1E08, 0xC2410C, 0xEE7A1E, 0xF8B84A], highlight: 0xFFE0A0)
+        case .heartMode:
+            HomeFlowPalette([0x3B1466, 0x8A2E8F, 0xD94C8F, 0xF59AB8], highlight: 0xFFD0E6)
+        case .privateRadar:
+            HomeFlowPalette([0x101D5C, 0x2F3FB0, 0x5B6CF0, 0x9AA8FF], highlight: 0xD3DAFF)
+        case .privateRoaming:
+            HomeFlowPalette([0x063F3D, 0x0E7A6A, 0x20A98A, 0x7DD8C0], highlight: 0xC9F5E8)
+        case .similarSongs:
+            HomeFlowPalette([0x4A2508, 0x9A5212, 0xD98E22, 0xF4C55A], highlight: 0xFFE8B0)
+        }
+    }
+
+    /// 卡面英文大字
+    var englishTitle: String {
+        switch self {
+        case .dailySongs: "Daily"
+        case .hotSongs: "Top 50"
+        case .heartMode: "Heartbeat"
+        case .privateRadar: "Radar"
+        case .privateRoaming: "Roaming"
+        case .similarSongs: "Similar"
+        }
+    }
+
     var colors: [Color] {
         switch self {
         case .dailySongs:
@@ -99,41 +129,33 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
 struct HomeQuickActionsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.musicShelfLayout) private var layout
-    @ScaledMetric(relativeTo: .body) private var compactCardWidth = 230.0
 
     let activeAction: HomeQuickAction?
     let perform: (HomeQuickAction) -> Void
 
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: settings.compactHomeQuickActions ? AMRadioMetrics.tileSpacing : 16) {
+            LazyHStack(alignment: .top, spacing: HomeFlowCardMetrics.spacing) {
                 ForEach(HomeQuickAction.allCases) { action in
                     Button {
                         perform(action)
                     } label: {
-                        HomeEditorialCard(
-                            eyebrow: action.eyebrow,
+                        HomeFlowCard(
                             title: action.title,
                             subtitle: action.subtitle,
-                            systemImage: action.systemImage,
-                            colors: action.colors,
-                            isCompact: settings.compactHomeQuickActions
+                            englishTitle: action.englishTitle,
+                            palette: action.flowPalette,
+                            seed: Double(HomeQuickAction.allCases.firstIndex(of: action) ?? 0)
                         )
                         .overlay {
                             if activeAction == action {
                                 ProgressView()
-                                    .controlSize(settings.compactHomeQuickActions ? .regular : .large)
-                                    .padding(settings.compactHomeQuickActions ? 14 : 22)
+                                    .controlSize(.regular)
+                                    .padding(14)
                                     .background(.regularMaterial)
                                     .clipShape(.circle)
                             }
                         }
-                    }
-                    .containerRelativeFrame(.horizontal) {
-                        length, _ in
-                        settings.compactHomeQuickActions
-                            ? AMRadioMetrics.topCardSize.width
-                            : min(length * 0.86, 340)
                     }
                     .buttonStyle(.plain)
                     .disabled(activeAction != nil)
