@@ -621,13 +621,32 @@ jobs:
         with:
           name: Cantus-ios-${{ github.run_number }}
           path: assets
-      - name: Update latest prerelease / 更新 latest 预发布
+      - name: Publish IPA to ipa-main release / 发布到 ipa-main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # Same scheme as the user's other repos: a normal (non-prerelease) release on an
+          # ipa-* tag, kept between builds, each IPA named with build number + commit so a
+          # browser never gets a stale or half-replaced file.
+          TAG="ipa-main"
+          SHORT="${GITHUB_SHA::7}"
+          mkdir -p out
+          for f in assets/*.ipa; do
+            base=$(basename "$f" .ipa)
+            cp "$f" "out/${base}-b${GITHUB_RUN_NUMBER}-${SHORT}.ipa"
+          done
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "${GITHUB_SHA}" \
+            --title "Cantus unsigned builds — main" \
+            --notes "Built automatically from main. Unsigned IPA; re-sign on device. The no-watch IPA is recommended."
+          gh release upload "$TAG" out/*.ipa --clobber
+          gh release edit "$TAG" --title "Cantus unsigned builds — main (b${GITHUB_RUN_NUMBER} ${SHORT})"
+          # keep the three newest builds
+          gh release view "$TAG" --json assets --jq '.assets[].name' \
+            | grep -oE -- '-b[0-9]+-' | sort -u -t b -k2 -n -r | tail -n +4 \
+            | while read -r b; do
+                gh release view "$TAG" --json assets --jq '.assets[].name' | grep -F -- "$b" \
+                  | while read -r n; do gh release delete-asset "$TAG" "$n" --yes; done
+              done
+          # retire the old rolling "latest" prerelease (its tag name collides with GitHub's /releases/latest route)
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest assets/*.ipa \
-            --prerelease --target "${{ github.sha }}" \
-            --title "Latest build ${GITHUB_SHA::7}" \
-            --notes "Automatic build of ${GITHUB_SHA::7}. Unsigned IPA; no-watch version recommended."
