@@ -566,7 +566,7 @@ struct ContentView: View {
                 Button {
                     navigate(to: .privateMessages, in: tab)
                 } label: {
-                    MusicToolbarSymbol(systemName: "bubble.left.and.bubble.right")
+                    MusicToolbarSymbol(systemName: "envelope")
                 }
                 .accessibilityLabel("ui.messages.private.title")
                 .accessibilityHint("ui.messages.private.open_hint")
@@ -576,12 +576,17 @@ struct ContentView: View {
             Button {
                 navigate(to: .songRecognition, in: tab)
             } label: {
-                MusicToolbarSymbol(systemName: "waveform")
+                MusicToolbarSymbol(systemName: "waveform.and.magnifyingglass")
             }
             .accessibilityLabel("ui.recognition.title")
             .accessibilityIdentifier("navigation-recognition")
+        }
 
-            if !usesTabletNavigation {
+        // 头像单独一颗：固定间距把它和前面两个按钮分成两个独立的玻璃胶囊。
+        // 平板的账号入口在侧边栏里，这里不放。
+        if !usesTabletNavigation {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     presentedSheet = .settings
                 } label: {
