@@ -603,3 +603,31 @@ jobs:
             --form-string "message_id=${MESSAGE_ID}" \
             --form-string "disable_notification=false" \
             > /dev/null
+
+  nightly:
+    name: Publish rolling prerelease / 发布最新测试版
+    needs:
+      - build
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download iOS artifact / 下载 iOS 产物
+        uses: actions/download-artifact@v5
+        with:
+          name: Cantus-ios-${{ github.run_number }}
+          path: assets
+      - name: Update latest prerelease / 更新 latest 预发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest assets/*.ipa \
+            --prerelease --target "${{ github.sha }}" \
+            --title "Latest build ${GITHUB_SHA::7}" \
+            --notes "Automatic build of ${GITHUB_SHA::7}. Unsigned IPA; no-watch version recommended."
