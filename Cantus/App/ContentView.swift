@@ -507,6 +507,7 @@ struct ContentView: View {
                 .toolbar {
                     primaryToolbar(for: tab)
                 }
+                .modifier(ScrollAwayTopBar(isEnabled: tab != .search && !usesTabletNavigation))
                 .navigationDestination(for: ContentRoute.self) { route in
                     contentDestination(for: route)
                 }
@@ -733,4 +734,33 @@ struct ContentView: View {
 private enum AccountToolbarMetrics {
     static let glass: CGFloat = 44
     static let avatar: CGFloat = 38
+}
+
+
+/// AM 的标签根页：往下滑，大标题和右上角按钮跟着内容一起离开，不常驻成一条细导航栏；
+/// 回到顶部再出现。搜索页要留着搜索框，iPad 有侧边栏，都不启用。
+/// onScrollGeometryChange 作用于层级里第一个滚动视图，即根页的主列表。
+private struct ScrollAwayTopBar: ViewModifier {
+    let isEnabled: Bool
+
+    @State private var isScrolledAway = false
+
+    /// 超过这么多 pt 就收起；留一点余量，避免回弹时来回闪。
+    private static let threshold: CGFloat = 24
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top > Self.threshold
+                } action: { _, scrolledAway in
+                    withAnimation(.smooth(duration: 0.25)) {
+                        isScrolledAway = scrolledAway
+                    }
+                }
+                .toolbarVisibility(isScrolledAway ? .hidden : .visible, for: .navigationBar)
+        } else {
+            content
+        }
+    }
 }
