@@ -745,14 +745,11 @@ private struct ScrollAwayTopBar: ViewModifier {
 
     @State private var isScrolledAway = false
 
-    /// 超过这么多 pt 就收起；留一点余量，避免回弹时来回闪。
-    private static let threshold: CGFloat = 24
-
     func body(content: Content) -> some View {
         if isEnabled {
             content
                 .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.contentInsets.top > Self.threshold
+                    geometry.contentOffset.y + geometry.contentInsets.top > ScrollAwayMetrics.threshold
                 } action: { _, scrolledAway in
                     withAnimation(.smooth(duration: 0.25)) {
                         isScrolledAway = scrolledAway

@@ -72,7 +72,7 @@ struct ExploreView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .safeAreaBar(edge: .top) {
+        .scrollAwaySafeAreaBar {
             categoryPicker
                 .padding(.horizontal, featuredMetrics.horizontalPadding)
                 .padding(.vertical, 8)

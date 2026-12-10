@@ -20,7 +20,7 @@ struct HomeView: View {
             if let activeSection {
                 sectionContent(for: activeSection)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .safeAreaBar(edge: .top) {
+                    .scrollAwaySafeAreaBar {
                         if availableSections.count > 1 {
                             sectionPicker(selection: Binding(get: { activeSection }, set: { selectedSection = $0 }))
                         }
