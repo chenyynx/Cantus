@@ -22,17 +22,14 @@ struct NowPlayingMotionArtwork: View {
     @State private var isReady = false
 
     var body: some View {
-        // 外层读状态栏高度：画面从状态栏下面开始，不顶到灵动岛后面（AM 的位置）。
-        GeometryReader { outer in
-            let topInset = outer.safeAreaInsets.top
-            content(topInset: topInset)
-        }
+        // AM：画面顶到屏幕最上沿（状态栏后面也是视频），上面不能露出底色。
+        content
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onDisappear { onReadyChange(instanceID, false) }
     }
 
-    private func content(topInset: CGFloat) -> some View {
+    private var content: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
             let height = width / (aspectRatio ?? 0.75)
@@ -47,11 +44,10 @@ struct NowPlayingMotionArtwork: View {
             )
             .frame(width: width, height: height)
             .mask {
-                // 顶边轻微淡入、下半段缓动渐隐，避免出现一条明显的接缝。
+                // 顶边不淡，下半段缓动渐隐，避免出现一条明显的接缝。
                 LinearGradient(
                     stops: [
-                        .init(color: .black.opacity(0), location: 0),
-                        .init(color: .black, location: 0.05),
+                        .init(color: .black, location: 0),
                         .init(color: .black, location: 0.5),
                         .init(color: .black.opacity(0.82), location: 0.62),
                         .init(color: .black.opacity(0.5), location: 0.75),
@@ -63,7 +59,6 @@ struct NowPlayingMotionArtwork: View {
                 )
             }
             .opacity(isReady ? 1 : 0)
-            .padding(.top, topInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .ignoresSafeArea()
