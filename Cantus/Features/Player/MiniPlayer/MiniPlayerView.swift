@@ -116,9 +116,8 @@ struct MiniPlayerView: View {
         placement == .inline
     }
 
-    private var artworkSize: CGFloat {
-        isInline ? 30 : 40
-    }
+    // 标签栏展开/收起时封面保持同一尺寸（AM），不随胶囊变大。
+    private var artworkSize: CGFloat { 30 }
 
     private var trackSwipeGesture: some Gesture {
         DragGesture(minimumDistance: 28)
