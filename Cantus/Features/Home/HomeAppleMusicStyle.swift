@@ -50,12 +50,16 @@ struct HomeStationTile: View {
     @Environment(\.displayScale) private var displayScale
     let title: String
     let artworkURL: URL?
+    /// 方块边长；默认是首页 109.4pt，音乐库两列宫格传更大的值，圆角按比例放大。
+    var side: CGFloat = AMRadioMetrics.tileSide
+    var subtitle: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.topCardCaptionGap) {
-            let shape = RoundedRectangle(cornerRadius: AMRadioMetrics.tileRadius, style: .continuous)
+            let radius = AMRadioMetrics.tileRadius * side / AMRadioMetrics.tileSide
+            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
             ArtworkImage(url: artworkURL, cornerRadius: 0)
-                .frame(width: AMRadioMetrics.tileSide, height: AMRadioMetrics.tileSide)
+                .frame(width: side, height: side)
                 .background(.amTileFill)
                 .clipShape(shape)
                 .overlay { shape.strokeBorder(.amTileStroke, lineWidth: 1 / displayScale) }
@@ -64,12 +68,20 @@ struct HomeStationTile: View {
                     radius: AMRadioMetrics.tileShadowRadius,
                     y: AMRadioMetrics.tileShadowY
                 )
-            Text(title)
-                .font(.system(size: AMRadioMetrics.topCardCaptionSize))
-                .foregroundStyle(.primary)
-                .lineLimit(2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: AMRadioMetrics.topCardCaptionSize))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: AMRadioMetrics.topCardCaptionSize))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
         }
-        .frame(width: AMRadioMetrics.tileSide, alignment: .leading)
+        .frame(width: side, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

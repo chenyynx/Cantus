@@ -32,7 +32,33 @@ struct LibraryView: View {
         fixedPage.map { [$0] } ?? settings.embeddedLibraryPages
     }
 
+    /// 不固定分类时（音乐库标签本身）显示卡片式总览；固定分类时显示原来的分类页。
+    @ViewBuilder
     var body: some View {
+        if fixedPage == nil, !availablePages.isEmpty {
+            LibraryOverviewView(pages: availablePages)
+                .libraryNavigationTitle(
+                    L10n.string("ui.navigation.library"),
+                    isPresented: showsNavigationTitle,
+                    usesInlineTitle: false
+                )
+                .alert(
+                    "ui.library.error.title",
+                    isPresented: Binding(
+                        get: { library.errorMessage != nil },
+                        set: { if !$0 { library.clearError() } }
+                    )
+                ) {
+                    Button("ui.common.ok", role: .cancel) { library.clearError() }
+                } message: {
+                    Text(library.errorMessage ?? L10n.string("ui.common.unknown_error"))
+                }
+        } else {
+            pageBody
+        }
+    }
+
+    private var pageBody: some View {
         Group {
             if availablePages.isEmpty {
                 ContentUnavailableView(

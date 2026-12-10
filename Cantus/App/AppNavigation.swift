@@ -96,6 +96,8 @@ enum MusicRoute: Hashable {
     case dailySongs
     case newAlbums
     case toplists
+    /// 音乐库首页图标行进入的单个分类页（歌手、专辑、下载…）。
+    case libraryPage(LibraryPage)
 
     static func playlist(_ playlist: Playlist) -> Self {
         .playlist(PlaylistRouteContext(playlist))
@@ -120,7 +122,8 @@ enum MusicRoute: Hashable {
              .podcastProgram,
              .dailySongs,
              .newAlbums,
-             .toplists:
+             .toplists,
+             .libraryPage:
             false
         }
     }
@@ -153,6 +156,8 @@ enum MusicRoute: Hashable {
             "new-albums"
         case .toplists:
             "toplists"
+        case .libraryPage(let page):
+            "library-\(page.rawValue)"
         }
     }
 
@@ -173,7 +178,8 @@ enum MusicRoute: Hashable {
              .podcastCategory,
              .dailySongs,
              .newAlbums,
-             .toplists:
+             .toplists,
+             .libraryPage:
             nil
         }
     }
@@ -284,6 +290,8 @@ private struct MusicRouteDestination: View {
             NewAlbumsView()
         case .toplists:
             ToplistsView()
+        case .libraryPage(let page):
+            LibraryView(fixedPage: page)
         }
     }
 }
