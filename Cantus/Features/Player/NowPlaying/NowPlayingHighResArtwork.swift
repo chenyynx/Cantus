@@ -15,12 +15,19 @@ struct NowPlayingHighResArtwork: View {
                 if let appleMusicURL {
                     LazyImage(url: appleMusicURL, transaction: Transaction(animation: .easeOut(duration: 0.25))) { state in
                         if let image = state.image {
-                            image
-                                .resizable()
-                                .scaledToFill()
+                            // 有些 AM 封面不是正方形（比如 3:4），scaledToFill 会把视图撑成长方形。
+                            // 先用透明方块定死尺寸，再把图铺进去裁掉多出来的部分。
+                            Color.clear
+                                .overlay {
+                                    image
+                                        .resizable()
+                                        .scaledToFill()
+                                }
+                                .clipped()
                                 .transition(.opacity)
                         }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(.rect(cornerRadius: cornerRadius))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
