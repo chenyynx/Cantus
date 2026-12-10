@@ -29,6 +29,8 @@ struct ExploreCategoryPicker: View {
         switch category {
         case "推荐歌单": L10n.string("ui.navigation.recommended")
         case "精品歌单": L10n.string("ui.category.featured_short")
+        case ExploreEmbeddedPage.newReleases.rawValue: L10n.string("ui.explore.chip.new_releases")
+        case ExploreEmbeddedPage.podcasts.rawValue: L10n.string("ui.navigation.podcasts")
         default: localizedPlaylistCategory(category)
         }
     }

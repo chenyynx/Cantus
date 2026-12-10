@@ -4,8 +4,10 @@ struct HomeView: View {
     @Environment(AppSettings.self) private var settings
     @State private var selectedSection: AppTab?
 
+    /// 「音乐」「播客」已挪进「发现」的片子（新歌新碟 / 播客），首页不再出现；
+    /// 默认布局下只剩「推荐」，分段器随之隐藏。用户自定义加进首页的其他页面照旧。
     private var availableSections: [AppTab] {
-        settings.homeTabs
+        settings.homeTabs.filter { $0 != .music && $0 != .podcasts }
     }
 
     private var activeSection: AppTab? {

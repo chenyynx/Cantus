@@ -20,7 +20,7 @@ final class NavigationTabLayout {
         let separatedPages = LibraryPage.availableCases.filter(separated.contains)
         let home = Self.legacyHomeOrder(
             defaults.stringArray(forKey: "cantus.navigation.homeTabOrder")?.compactMap(AppTab.init(rawValue:))
-                ?? [.recommended, .music, .podcasts],
+                ?? [.recommended],
             separatedLibraryPages: separatedPages
         )
         let tabs = Self.legacyTabOrder(
@@ -52,15 +52,19 @@ final class NavigationTabLayout {
         save()
     }
 
+    private static let homeExcludedPages: Set<AppTab> = [.music, .podcasts]
+
     private static func defaultSections(stored: [String: [String: [String]]]) -> [AppPagePlacement: OrderedNavigationItems<AppTab>] {
-        sections(home: [.recommended, .music, .podcasts], library: LibraryPage.availableCases,
+        sections(home: [.recommended], library: LibraryPage.availableCases,
                  tabBar: [.home, .explore, .library], stored: stored)
     }
 
     private static func sections(home: [AppTab], library: [LibraryPage], tabBar: [AppTab],
                                  stored: [String: [String: [String]]]) -> [AppPagePlacement: OrderedNavigationItems<AppTab>] {
         [
-            .home: .init(candidates: [.recommended] + AppTab.configurablePages, initiallyVisible: home, stored: stored["home"]),
+            // 「音乐」「播客」已作为「发现」的片子（新歌新碟 / 播客），不再能放进首页；
+            // 旧版本存下的首页布局里的这两项会被候选过滤掉。仍可单独放到标签栏。
+            .home: .init(candidates: [.recommended] + AppTab.configurablePages.filter { !homeExcludedPages.contains($0) }, initiallyVisible: home, stored: stored["home"]),
             .library: .init(candidates: AppTab.libraryContentPages, initiallyVisible: library.map { AppTab(libraryPage: $0) }, stored: stored["library"]),
             .tabBar: .init(candidates: [.home, .recommended] + AppTab.configurablePages, initiallyVisible: tabBar, stored: stored["tabBar"]),
         ]

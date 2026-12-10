@@ -15,8 +15,10 @@ struct ExploreView: View {
     @State private var loadedCategory: String?
     @State private var viewportSize = CGSize(width: 390, height: 700)
 
+    /// 「新歌新碟」「播客」原是首页顶部分段器里的页面，现在作为「发现」的片子；
+    /// 选中时整页换成对应页面（它们自带滚动），片子行固定在顶部。
     private let categories = [
-        "推荐歌单", "排行榜", "精品歌单", "全部", "华语", "欧美", "流行",
+        "推荐歌单", ExploreEmbeddedPage.newReleases.rawValue, ExploreEmbeddedPage.podcasts.rawValue, "排行榜", "精品歌单", "全部", "华语", "欧美", "流行",
         "摇滚", "民谣", "电子", "轻音乐", "影视原声", "ACG",
     ]
     private let columns = [
@@ -42,14 +44,45 @@ struct ExploreView: View {
         }
     }
 
+    @ViewBuilder
     private var content: some View {
+        if let page = ExploreEmbeddedPage(rawValue: category) {
+            embeddedContent(page)
+        } else {
+            playlistContent
+        }
+    }
+
+    private var categoryPicker: some View {
+        ExploreCategoryPicker(
+            categories: categories,
+            selection: category,
+            select: selectCategory
+        )
+    }
+
+    @ViewBuilder
+    private func embeddedContent(_ page: ExploreEmbeddedPage) -> some View {
+        Group {
+            switch page {
+            case .newReleases:
+                MusicReleasesView()
+            case .podcasts:
+                PodcastHomeView(showsNavigationTitle: false)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaBar(edge: .top) {
+            categoryPicker
+                .padding(.horizontal, featuredMetrics.horizontalPadding)
+                .padding(.vertical, 8)
+        }
+    }
+
+    private var playlistContent: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 26) {
-                ExploreCategoryPicker(
-                    categories: categories,
-                    selection: category,
-                    select: selectCategory
-                )
+                categoryPicker
 
                 categoryContent
             }
@@ -170,6 +203,7 @@ struct ExploreView: View {
     private func selectCategory(_ newCategory: String) {
         guard category != newCategory else { return }
         category = newCategory
+        guard ExploreEmbeddedPage(rawValue: newCategory) == nil else { return }
 
         if let cached = playlistsByCategory[newCategory] {
             playlists = cached
@@ -183,6 +217,7 @@ struct ExploreView: View {
     }
 
     private func load(category requestedCategory: String, force: Bool = false) async {
+        guard ExploreEmbeddedPage(rawValue: requestedCategory) == nil else { return }
         #if DEBUG && targetEnvironment(simulator)
         if CantusDesignPreview.isEnabled {
             playlists = CantusDesignPreview.explorePlaylists
@@ -217,6 +252,12 @@ struct ExploreView: View {
             phase = .failed(error.localizedDescription)
         }
     }
+}
+
+/// 「发现」里不是歌单分类、而是整页内容的片子。
+enum ExploreEmbeddedPage: String {
+    case newReleases = "新歌新碟"
+    case podcasts = "播客"
 }
 
 private struct ExploreLoadRequest: Hashable {

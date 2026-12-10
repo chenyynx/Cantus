@@ -24,6 +24,7 @@
 "ui.navigation.library.liked_songs" = "收藏歌曲";
 "ui.navigation.library.subscribed_podcasts" = "订阅播客";
 "ui.music.new_songs" = "新歌速递";
+"ui.explore.chip.new_releases" = "新歌新碟";
 "ui.music.no_new_songs" = "暂无新歌";
 "ui.navigation.music" = "音乐";
 "ui.navigation.podcasts" = "播客";
