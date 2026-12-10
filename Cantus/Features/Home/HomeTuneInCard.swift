@@ -3,7 +3,7 @@ import SwiftUI
 /// 首页顶部「每日推荐 / 热歌榜 / 心动模式…」卡片，按 AM 广播页「音乐不间断」那排小卡复刻：
 /// 浅灰底 + 发丝描边，卡面是一枚「电台台标」——AM 绿色压缩斜体黑体字标，
 /// 周围点缀几颗彩色小元素（对应 AM「HOLIDAY HITS」四周的彩灯），
-/// 底部「Cantus 每日推荐」字组合（对应「music radio」）。卡下一行说明文字。
+/// 底部中文名（对应「music radio」）。卡下一行说明文字。
 ///
 /// 量自 iPhone 截图（卡宽 141.3pt ↔ 340px，≈2.41px/pt）：
 /// 底色 #F4F4F4，描边约 #E2E2E2（0.5pt）；
@@ -20,6 +20,8 @@ enum HomeTuneInCardMetrics {
     static let wordmarkSize: CGFloat = 34
     static let stackedWordmarkSize: CGFloat = 27
     static let stackedLineSpacing: CGFloat = -9
+    /// 台标里的小字行（AM「HOLIDAY HITS」这类一大一小的组合）。
+    static let smallWordmarkSize: CGFloat = 14
     /// 字标视觉中心略高于卡片中心，给下方字组合留位置。
     static let wordmarkLift: CGFloat = 6
     static let lockupSize: CGFloat = 10
@@ -87,12 +89,14 @@ struct HomeStationDecor {
 /// 一枚台标：字标行 + 点缀。
 struct HomeStationMark {
     let lines: [String]
+    /// 小字行的下标。AM 台标是一大一小的组合（主词大、修饰词小），不全是同样大。
+    var smallLines: Set<Int> = []
     let decor: [HomeStationDecor]
 }
 
 struct HomeTuneInCard: View {
     let mark: HomeStationMark
-    /// 功能中文名（每日推荐 / 热歌榜…），放在底部字组合「Cantus 每日推荐」里。
+    /// 功能中文名（每日推荐 / 热歌榜…），放在台标底部。
     let kicker: String
     let caption: String
 
@@ -141,12 +145,13 @@ struct HomeStationFace: View {
     }
 
     private var wordmark: some View {
-        let stacked = mark.lines.count > 1
-        let size = stacked ? HomeTuneInCardMetrics.stackedWordmarkSize : HomeTuneInCardMetrics.wordmarkSize
-        return VStack(spacing: stacked ? HomeTuneInCardMetrics.stackedLineSpacing : 0) {
-            ForEach(mark.lines, id: \.self) { line in
+        let largeCount = mark.lines.indices.filter { !mark.smallLines.contains($0) }.count
+        let size = largeCount > 1 ? HomeTuneInCardMetrics.stackedWordmarkSize : HomeTuneInCardMetrics.wordmarkSize
+        return VStack(spacing: largeCount > 1 ? HomeTuneInCardMetrics.stackedLineSpacing : -4) {
+            ForEach(Array(mark.lines.enumerated()), id: \.offset) { index, line in
+                let isSmall = mark.smallLines.contains(index)
                 Text(verbatim: line)
-                    .font(.system(size: size, weight: .black).width(.compressed))
+                    .font(.system(size: isSmall ? HomeTuneInCardMetrics.smallWordmarkSize : size, weight: .black).width(.compressed))
                     .italic()
                     .tracking(-0.3)
                     .lineLimit(1)
@@ -159,10 +164,8 @@ struct HomeStationFace: View {
     }
 
     private var lockup: some View {
-        HStack(spacing: 2.5) {
-            Text(verbatim: "Cantus").foregroundStyle(HomeTuneInCardStyle.lockupInk)
-            Text(kicker).foregroundStyle(HomeTuneInCardStyle.green)
-        }
+        Text(kicker)
+        .foregroundStyle(HomeTuneInCardStyle.green)
         .font(.system(size: HomeTuneInCardMetrics.lockupSize, weight: .heavy))
         .tracking(-0.1)
         .lineLimit(1)

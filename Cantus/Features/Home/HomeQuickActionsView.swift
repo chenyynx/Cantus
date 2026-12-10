@@ -104,7 +104,7 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
         let r = HomeTuneInCardStyle.red, b = HomeTuneInCardStyle.blue, p = HomeTuneInCardStyle.pink
         switch self {
         case .dailySongs:
-            return HomeStationMark(lines: ["DAILY"], decor: [
+            return HomeStationMark(lines: ["DAILY", "MIX"], smallLines: [1], decor: [
                 D(kind: .bulb, color: r, x: 26, y: 16, size: 4, rotation: -30),
                 D(kind: .bulb, color: y, x: 58, y: 12, size: 4, rotation: 20),
                 D(kind: .bulb, color: b, x: 92, y: 14, size: 4, rotation: -15),
@@ -115,7 +115,7 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
                 D(kind: .bulb, color: r, x: 116, y: 49, size: 4, rotation: -35),
             ])
         case .hotSongs:
-            return HomeStationMark(lines: ["TOP", "50"], decor: [
+            return HomeStationMark(lines: ["TOP", "50"], smallLines: [0], decor: [
                 D(kind: .star, color: y, x: 40, y: 16, size: 5, rotation: 10),
                 D(kind: .star, color: r, x: 101, y: 14, size: 4, rotation: -12),
                 D(kind: .star, color: b, x: 36, y: 48, size: 4, rotation: -8),
@@ -124,7 +124,7 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
                 D(kind: .dot, color: b, x: 28, y: 32, size: 1.6),
             ])
         case .heartMode:
-            return HomeStationMark(lines: ["HEART", "BEAT"], decor: [
+            return HomeStationMark(lines: ["HEART", "BEAT"], smallLines: [1], decor: [
                 D(kind: .heart, color: r, x: 24, y: 18, size: 5, rotation: -18),
                 D(kind: .heart, color: p, x: 118, y: 16, size: 4.2, rotation: 16),
                 D(kind: .heart, color: o, x: 20, y: 48, size: 3.6, rotation: 12),
@@ -132,14 +132,14 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
                 D(kind: .dot, color: y, x: 70, y: 8, size: 1.6),
             ])
         case .privateRadar:
-            return HomeStationMark(lines: ["RADAR"], decor: [
+            return HomeStationMark(lines: ["PRIVATE", "RADAR"], smallLines: [0], decor: [
                 D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 0),
                 D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 0),
                 D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 180),
                 D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 180),
             ])
         case .privateRoaming:
-            return HomeStationMark(lines: ["ROAM"], decor: [
+            return HomeStationMark(lines: ["ROAM", "FREE"], smallLines: [1], decor: [
                 D(kind: .dot, color: y, x: 22, y: 52, size: 2),
                 D(kind: .dot, color: o, x: 30, y: 47, size: 2),
                 D(kind: .dot, color: r, x: 38, y: 44, size: 2),
@@ -150,7 +150,7 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
                 D(kind: .star, color: r, x: 118, y: 50, size: 4, rotation: 8),
             ])
         case .similarSongs:
-            return HomeStationMark(lines: ["LIKE", "THIS"], decor: [
+            return HomeStationMark(lines: ["MORE LIKE", "THIS"], smallLines: [0], decor: [
                 D(kind: .sparkle, color: y, x: 30, y: 16, size: 6),
                 D(kind: .sparkle, color: b, x: 111, y: 18, size: 5),
                 D(kind: .sparkle, color: o, x: 26, y: 47, size: 4),
