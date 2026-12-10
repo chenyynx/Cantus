@@ -354,81 +354,26 @@ struct MusicCollectionPrimaryActions: View {
     let onPlayAll: ((Bool) async -> Void)?
 
     @Environment(PlayerStore.self) private var player
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
-    @Environment(\.musicCollectionPalette) private var palette
-
-    /// 量自 AM 歌单详情（IMG_0476）：圆钮 48pt，「播放」胶囊 146×48，间距 13pt，
-    /// 不是液态玻璃：圆钮是 8% 白底 + 发丝白描边，胶囊是实心白、字用背景色。
-    private enum AM {
-        static let height: CGFloat = 48
-        static let playWidth: CGFloat = 146
-        static let spacing: CGFloat = 13
-        static let iconSize: CGFloat = 20
-        static let labelSize: CGFloat = 17
-        static let playIconSize: CGFloat = 15
-    }
 
     var body: some View {
-        HStack(spacing: detailMetrics.usesAdaptiveHeader ? 10 : AM.spacing) {
-            circleButton(systemImage: "shuffle", label: L10n.string("ui.player.shuffle")) {
+        HStack(spacing: detailMetrics.usesAdaptiveHeader ? 10 : AMCollectionActionMetrics.spacing) {
+            AMCollectionCircleButton(systemImage: "shuffle", label: L10n.string("ui.player.shuffle")) {
                 Task { await play(shuffled: true) }
             }
             .disabled(tracks.isEmpty || isPreparingPlayback)
 
-            Button {
+            AMCollectionPlayButton(isPreparing: isPreparingPlayback) {
                 Task { await play(shuffled: false) }
-            } label: {
-                Group {
-                    if isPreparingPlayback {
-                        HStack(spacing: 8) {
-                            ProgressView().tint(playForeground)
-                            Text("ui.downloads.preparing")
-                        }
-                    } else {
-                        HStack(spacing: 8) {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: AM.playIconSize, weight: .bold))
-                            Text("ui.common.play")
-                        }
-                    }
-                }
-                .font(.system(size: AM.labelSize, weight: .semibold))
-                .foregroundStyle(playForeground)
-                .frame(width: detailMetrics.usesAdaptiveHeader ? nil : AM.playWidth, height: AM.height)
-                .padding(.horizontal, detailMetrics.usesAdaptiveHeader ? 24 : 0)
-                .background(playBackground, in: .capsule)
-                .contentShape(.capsule)
             }
-            .buttonStyle(AMPressStyle())
             .disabled(tracks.isEmpty || isPreparingPlayback)
 
-            circleButton(
+            AMCollectionCircleButton(
                 systemImage: isSaved ? "checkmark" : "plus",
                 label: isSaved ? L10n.string("ui.common.unfavorite") : L10n.string("ui.common.favorite"),
                 action: onToggleSaved
             )
         }
-    }
-
-    private func circleButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: AM.iconSize, weight: .semibold))
-                .foregroundStyle(onDarkBackdrop ? Color.white : Color.black)
-                .frame(width: AM.height, height: AM.height)
-                .background(Circle().fill((onDarkBackdrop ? Color.white : Color.black).opacity(0.08)))
-                .overlay(
-                    Circle().strokeBorder(
-                        (onDarkBackdrop ? Color.white : Color.black).opacity(0.28),
-                        lineWidth: 1 / displayScale
-                    )
-                )
-                .contentShape(.circle)
-        }
-        .buttonStyle(AMPressStyle())
-        .accessibilityLabel(label)
     }
 
     private func play(shuffled: Bool) async {
@@ -438,25 +383,106 @@ struct MusicCollectionPrimaryActions: View {
             await player.playAll(shuffled ? tracks.shuffled() : tracks, sourceID: sourceID)
         }
     }
+}
 
-    /// 背景是深色取色（或系统深色）时按 AM 深底配色：白钮、白图标。
-    private var onDarkBackdrop: Bool {
-        palette?.prefersDarkAppearance ?? (colorScheme == .dark)
+/// 量自 AM 歌单详情（IMG_0476）：圆钮 48pt，「播放」胶囊 146×48，间距 13pt，
+/// 不是液态玻璃：圆钮是 8% 白底 + 发丝白描边，胶囊是实心白、字用背景色。
+/// 歌单、专辑、每日推荐详情共用。
+enum AMCollectionActionMetrics {
+    static let height: CGFloat = 48
+    static let playWidth: CGFloat = 146
+    static let spacing: CGFloat = 13
+    static let iconSize: CGFloat = 20
+    static let labelSize: CGFloat = 17
+    static let playIconSize: CGFloat = 15
+}
+
+/// 详情页背景是深色取色（或系统深色）时按 AM 深底配色。
+private struct AMCollectionActionColors {
+    let onDark: Bool
+    let paletteBackground: Color?
+
+    init(palette: ArtworkDetailPalette?, colorScheme: ColorScheme) {
+        onDark = palette?.prefersDarkAppearance ?? (colorScheme == .dark)
+        if let rgb = palette?.backgroundRGB {
+            paletteBackground = Color(red: rgb.x, green: rgb.y, blue: rgb.z)
+        } else {
+            paletteBackground = nil
+        }
     }
 
-    private var paletteBackground: Color? {
-        guard let rgb = palette?.backgroundRGB else { return nil }
-        return Color(red: rgb.x, green: rgb.y, blue: rgb.z)
-    }
+    var ink: Color { onDark ? .white : .black }
+}
 
-    private var playBackground: Color {
-        if detailMetrics.usesAdaptiveHeader { return .red }
-        return onDarkBackdrop ? .white : .black
-    }
+struct AMCollectionCircleButton: View {
+    let systemImage: String
+    let label: String
+    var isLoading = false
+    let action: () -> Void
 
-    private var playForeground: Color {
-        if detailMetrics.usesAdaptiveHeader { return .white }
-        return paletteBackground ?? (onDarkBackdrop ? .black : .white)
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.musicCollectionPalette) private var palette
+
+    var body: some View {
+        let colors = AMCollectionActionColors(palette: palette, colorScheme: colorScheme)
+        let side = AMCollectionActionMetrics.height
+        Button(action: action) {
+            Group {
+                if isLoading {
+                    ProgressView().tint(colors.ink)
+                } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: AMCollectionActionMetrics.iconSize, weight: .semibold))
+                }
+            }
+            .foregroundStyle(colors.ink)
+            .frame(width: side, height: side)
+            .background(Circle().fill(colors.ink.opacity(0.08)))
+            .overlay(Circle().strokeBorder(colors.ink.opacity(0.28), lineWidth: 1 / displayScale))
+            .contentShape(.circle)
+        }
+        .buttonStyle(AMPressStyle())
+        .accessibilityLabel(label)
+    }
+}
+
+struct AMCollectionPlayButton: View {
+    var isPreparing = false
+    let action: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.musicCollectionPalette) private var palette
+    @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
+
+    var body: some View {
+        let colors = AMCollectionActionColors(palette: palette, colorScheme: colorScheme)
+        let adaptive = detailMetrics.usesAdaptiveHeader
+        let background: Color = adaptive ? .red : colors.ink
+        let foreground: Color = adaptive ? .white : (colors.paletteBackground ?? (colors.onDark ? .black : .white))
+        Button(action: action) {
+            Group {
+                if isPreparing {
+                    HStack(spacing: 8) {
+                        ProgressView().tint(foreground)
+                        Text("ui.downloads.preparing")
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: AMCollectionActionMetrics.playIconSize, weight: .bold))
+                        Text("ui.common.play")
+                    }
+                }
+            }
+            .font(.system(size: AMCollectionActionMetrics.labelSize, weight: .semibold))
+            .foregroundStyle(foreground)
+            .frame(width: adaptive ? nil : AMCollectionActionMetrics.playWidth, height: AMCollectionActionMetrics.height)
+            .padding(.horizontal, adaptive ? 24 : 0)
+            .background(background, in: .capsule)
+            .contentShape(.capsule)
+        }
+        .buttonStyle(AMPressStyle())
     }
 }
 

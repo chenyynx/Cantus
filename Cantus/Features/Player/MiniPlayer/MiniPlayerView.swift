@@ -92,11 +92,15 @@ struct MiniPlayerView: View {
             // 展开动画从整条迷你播放器长出来（AM 也是这样），而不是从 44pt 小封面：
             // 小封面是正方形、播放页是竖长的，zoom 转场按填满比例起步，
             // 展开第一帧小封面会被撑大一截；收起时方向相反所以看着正常。
-            .matchedTransitionSource(
-                id: artworkTransitionID,
-                in: artworkTransitionNamespace
-            ) { source in
-                source.clipShape(RoundedRectangle(cornerRadius: 999, style: .continuous))
+            // zoom 转场会把「源」视图隐藏起来；源要是整条内容，
+            // 迷你播放器就整条空白了（b14 的问题）。所以只拿一层透明底当源，
+            // 只借它的位置和大小，隐藏了也看不出来。
+            .background {
+                Color.clear
+                    .matchedTransitionSource(
+                        id: artworkTransitionID,
+                        in: artworkTransitionNamespace
+                    )
             }
             .simultaneousGesture(trackSwipeGesture)
             .accessibilityAction(named: L10n.string("ui.player.previous")) {

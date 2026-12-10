@@ -157,11 +157,6 @@ private struct DailySongsHero: View {
                 .padding(.top, 24)
                 .padding(.horizontal, 24)
 
-            Text(verbatim: "Cantus")
-                .font(.title3)
-                .lineLimit(1)
-                .padding(.top, 8)
-
             Text(metadataText)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
@@ -182,58 +177,29 @@ private struct DailySongsHero: View {
             : L10n.string("ui.home.daily_songs.updates_daily")
     }
 
+    /// 和歌单详情同一套 AM 按钮（不是液态玻璃）。
     private var actions: some View {
-        GlassEffectContainer(spacing: 14) {
-            HStack(spacing: 14) {
-                Button {
-                    Task { await onPlayAll(true) }
-                } label: {
-                    Image(systemName: "shuffle")
-                        .font(.title2.weight(.semibold))
-                        .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .disabled(isEmpty)
-                .accessibilityLabel("ui.player.shuffle")
-
-                Button {
-                    Task { await onPlayAll(false) }
-                } label: {
-                    Label("ui.common.play", systemImage: "play.fill")
-                        .font(.title3.weight(.bold))
-                        .frame(minWidth: 116, minHeight: 30)
-                }
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .tint(colorScheme == .dark ? .white : .black)
-                .foregroundStyle(colorScheme == .dark ? .black : .white)
-                .disabled(isEmpty)
-
-                Button(action: onRefresh) {
-                    Group {
-                        if isRefreshing {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .font(.title2.weight(.semibold))
-                        }
-                    }
-                    .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.large)
-                .disabled(isRefreshing)
-                .accessibilityLabel(
-                    isRefreshing
-                        ? L10n.string("ui.home.daily_songs.refreshing_accessibility")
-                        : L10n.string("ui.home.daily_songs.refresh_accessibility")
-                )
-                .accessibilityHint("ui.home.daily_songs.refresh_hint")
+        HStack(spacing: AMCollectionActionMetrics.spacing) {
+            AMCollectionCircleButton(systemImage: "shuffle", label: L10n.string("ui.player.shuffle")) {
+                Task { await onPlayAll(true) }
             }
+            .disabled(isEmpty)
+
+            AMCollectionPlayButton {
+                Task { await onPlayAll(false) }
+            }
+            .disabled(isEmpty)
+
+            AMCollectionCircleButton(
+                systemImage: "arrow.triangle.2.circlepath",
+                label: isRefreshing
+                    ? L10n.string("ui.home.daily_songs.refreshing_accessibility")
+                    : L10n.string("ui.home.daily_songs.refresh_accessibility"),
+                isLoading: isRefreshing,
+                action: onRefresh
+            )
+            .disabled(isRefreshing)
+            .accessibilityHint("ui.home.daily_songs.refresh_hint")
         }
     }
 }
