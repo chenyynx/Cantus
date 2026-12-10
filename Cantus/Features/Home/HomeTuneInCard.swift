@@ -146,7 +146,7 @@ struct HomeStationFace: View {
         return VStack(spacing: stacked ? HomeTuneInCardMetrics.stackedLineSpacing : 0) {
             ForEach(mark.lines, id: \.self) { line in
                 Text(verbatim: line)
-                    .font(.system(size: size, weight: .black, width: .compressed))
+                    .font(.system(size: size, weight: .black).width(.compressed))
                     .italic()
                     .tracking(-0.3)
                     .lineLimit(1)
