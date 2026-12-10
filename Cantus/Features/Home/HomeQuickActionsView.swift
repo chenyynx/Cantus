@@ -96,6 +96,70 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// 顶部卡的「电台台标」：AM 广播页风格的绿色压缩斜体字标 + 彩色点缀；
+    /// 字组合里的中文名用 `title`（每日推荐…）。点缀坐标是卡面内的点（141.3 × 79.5）。
+    var stationMark: HomeStationMark {
+        typealias D = HomeStationDecor
+        let y = HomeTuneInCardStyle.yellow, o = HomeTuneInCardStyle.orange
+        let r = HomeTuneInCardStyle.red, b = HomeTuneInCardStyle.blue, p = HomeTuneInCardStyle.pink
+        switch self {
+        case .dailySongs:
+            return HomeStationMark(lines: ["DAILY"], decor: [
+                D(kind: .bulb, color: r, x: 26, y: 16, size: 4, rotation: -30),
+                D(kind: .bulb, color: y, x: 58, y: 12, size: 4, rotation: 20),
+                D(kind: .bulb, color: b, x: 92, y: 14, size: 4, rotation: -15),
+                D(kind: .bulb, color: o, x: 118, y: 22, size: 4, rotation: 35),
+                D(kind: .bulb, color: y, x: 22, y: 50, size: 4, rotation: 25),
+                D(kind: .bulb, color: b, x: 50, y: 55, size: 4, rotation: -20),
+                D(kind: .bulb, color: o, x: 86, y: 54, size: 4, rotation: 15),
+                D(kind: .bulb, color: r, x: 116, y: 49, size: 4, rotation: -35),
+            ])
+        case .hotSongs:
+            return HomeStationMark(lines: ["TOP", "50"], decor: [
+                D(kind: .star, color: y, x: 40, y: 16, size: 5, rotation: 10),
+                D(kind: .star, color: r, x: 101, y: 14, size: 4, rotation: -12),
+                D(kind: .star, color: b, x: 36, y: 48, size: 4, rotation: -8),
+                D(kind: .star, color: o, x: 104, y: 47, size: 5, rotation: 14),
+                D(kind: .dot, color: y, x: 113, y: 30, size: 1.6),
+                D(kind: .dot, color: b, x: 28, y: 32, size: 1.6),
+            ])
+        case .heartMode:
+            return HomeStationMark(lines: ["HEART", "BEAT"], decor: [
+                D(kind: .heart, color: r, x: 24, y: 18, size: 5, rotation: -18),
+                D(kind: .heart, color: p, x: 118, y: 16, size: 4.2, rotation: 16),
+                D(kind: .heart, color: o, x: 20, y: 48, size: 3.6, rotation: 12),
+                D(kind: .heart, color: r, x: 121, y: 47, size: 4.6, rotation: -10),
+                D(kind: .dot, color: y, x: 70, y: 8, size: 1.6),
+            ])
+        case .privateRadar:
+            return HomeStationMark(lines: ["RADAR"], decor: [
+                D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 0),
+                D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 0),
+                D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 180),
+                D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 180),
+            ])
+        case .privateRoaming:
+            return HomeStationMark(lines: ["ROAM"], decor: [
+                D(kind: .dot, color: y, x: 22, y: 52, size: 2),
+                D(kind: .dot, color: o, x: 30, y: 47, size: 2),
+                D(kind: .dot, color: r, x: 38, y: 44, size: 2),
+                D(kind: .dot, color: b, x: 104, y: 22, size: 2),
+                D(kind: .dot, color: y, x: 112, y: 18, size: 2),
+                D(kind: .dot, color: o, x: 120, y: 16, size: 2),
+                D(kind: .star, color: b, x: 26, y: 18, size: 4),
+                D(kind: .star, color: r, x: 118, y: 50, size: 4, rotation: 8),
+            ])
+        case .similarSongs:
+            return HomeStationMark(lines: ["LIKE", "THIS"], decor: [
+                D(kind: .sparkle, color: y, x: 30, y: 16, size: 6),
+                D(kind: .sparkle, color: b, x: 111, y: 18, size: 5),
+                D(kind: .sparkle, color: o, x: 26, y: 47, size: 4),
+                D(kind: .sparkle, color: r, x: 114, y: 48, size: 6),
+                D(kind: .dot, color: y, x: 120, y: 32, size: 1.6),
+            ])
+        }
+    }
+
     /// 卡面英文大字
     var englishTitle: String {
         switch self {
@@ -135,17 +199,15 @@ struct HomeQuickActionsView: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: HomeFlowCardMetrics.spacing) {
+            LazyHStack(alignment: .top, spacing: HomeTuneInCardMetrics.spacing) {
                 ForEach(HomeQuickAction.allCases) { action in
                     Button {
                         perform(action)
                     } label: {
-                        HomeFlowCard(
-                            title: action.title,
-                            subtitle: action.subtitle,
-                            englishTitle: action.englishTitle,
-                            palette: action.flowPalette,
-                            seed: Double(HomeQuickAction.allCases.firstIndex(of: action) ?? 0)
+                        HomeTuneInCard(
+                            mark: action.stationMark,
+                            kicker: action.title,
+                            caption: action.subtitle
                         )
                         .overlay {
                             if activeAction == action {
