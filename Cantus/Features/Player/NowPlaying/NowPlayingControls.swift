@@ -221,7 +221,7 @@ struct NowPlayingTransportControls: View {
                 Task { await player.previous() }
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.system(size: isTablet ? 24 : 34, weight: .medium))
+                    .font(.system(size: isTablet ? 24 : 28, weight: .medium))
                     .frame(width: controlDiameter, height: controlDiameter)
                     .contentShape(.circle)
             }
@@ -283,7 +283,7 @@ struct NowPlayingTransportControls: View {
                 Task { await player.next() }
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.system(size: isTablet ? 24 : 34, weight: .medium))
+                    .font(.system(size: isTablet ? 24 : 28, weight: .medium))
                     .frame(width: controlDiameter, height: controlDiameter)
                     .contentShape(.circle)
             }
@@ -317,19 +317,26 @@ struct NowPlayingTransportControls: View {
 struct NowPlayingVolumeControl: View {
     @Environment(PlayerStore.self) private var player
     @Environment(AppSettings.self) private var settings
+    var showsRoutePicker = true
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 14) {
             if settings.playerVolumeControlMode != .hidden {
-                Image(systemName: "speaker.fill").font(.caption2)
+                // AM IMG_0494：喇叭约 12–13pt 高，粗条无滑块。
+                Image(systemName: "speaker.fill")
+                    .font(.system(size: 14, weight: .regular))
+                    .frame(width: 18)
                 volumeSlider
                     .frame(maxWidth: .infinity)
                     .frame(height: 32)
                     .layoutPriority(1)
-                Image(systemName: "speaker.wave.3.fill").font(.caption)
+                Image(systemName: "speaker.wave.3.fill")
+                    .font(.system(size: 14, weight: .regular))
             }
-            AudioRoutePicker()
-                .frame(width: 44, height: 44)
+            if showsRoutePicker {
+                AudioRoutePicker()
+                    .frame(width: 44, height: 44)
+            }
         }
         .foregroundStyle(.white.opacity(0.62))
     }
@@ -340,26 +347,27 @@ struct NowPlayingVolumeControl: View {
         case .hidden:
             EmptyView()
         case .independent:
-            Slider(
+            AMVolumeBar(
                 value: Binding(
-                    get: { player.volume },
-                    set: { player.setVolume($0) }
-                ),
-                in: 0...1
+                    get: { Double(player.volume) },
+                    set: { player.setVolume(.init($0)) }
+                )
             )
-            .tint(.white)
             .accessibilityLabel("ui.player.volume")
         case .system:
-            SystemVolumeSlider()
+            SystemVolumeBar()
                 .accessibilityLabel("ui.player.system_volume")
         }
     }
 }
 
-private struct AudioRoutePicker: UIViewRepresentable {
+struct AudioRoutePicker: UIViewRepresentable {
+    var tint: UIColor = .white
+
     func makeUIView(context: Context) -> AVRoutePickerView {
         let picker = AVRoutePickerView()
-        picker.tintColor = .white
+        picker.prioritizesVideoDevices = false
+        picker.tintColor = tint
         picker.activeTintColor = .systemPink
         return picker
     }
@@ -441,7 +449,9 @@ struct NowPlayingPageSelector: View {
 
                     Spacer()
 
-                    FloatingLyricsButton()
+                    // AM：中间是隔空播放，无圆圈。
+                    AudioRoutePicker(tint: .white.withAlphaComponent(0.72))
+                        .frame(width: 44, height: 44)
 
                     Spacer()
 
@@ -488,7 +498,7 @@ struct NowPlayingPageSelector: View {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: systemImage)
                     .symbolVariant(isSelected ? .fill : .none)
-                    .font(.title3)
+                    .font(.system(size: 23, weight: .regular))
                     .frame(width: 44, height: 44)
                     .foregroundStyle(
                         isSelected
@@ -524,5 +534,123 @@ struct NowPlayingPageSelector: View {
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// AM 音量条：约 7pt 粗、无滑块，按住时变粗变亮。
+struct AMVolumeBar: View {
+    @Binding var value: Double
+    var onEditingChanged: (Bool) -> Void = { _ in }
+
+    @State private var isDragging = false
+    @State private var dragStartValue: Double = 0
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = max(proxy.size.width, 1)
+            let height: CGFloat = isDragging ? 12 : 7
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(.white.opacity(isDragging ? 0.28 : 0.22))
+                Capsule()
+                    .fill(.white.opacity(isDragging ? 0.92 : 0.66))
+                    .frame(width: width * min(max(value, 0), 1))
+            }
+            .frame(height: height)
+            .clipShape(.capsule)
+            .frame(maxHeight: .infinity)
+            .contentShape(.rect)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { gesture in
+                        if !isDragging {
+                            dragStartValue = value
+                            isDragging = true
+                            onEditingChanged(true)
+                        }
+                        let delta = gesture.translation.width / width
+                        value = min(max(dragStartValue + delta, 0), 1)
+                    }
+                    .onEnded { _ in
+                        isDragging = false
+                        onEditingChanged(false)
+                    }
+            )
+            .animation(.snappy(duration: 0.2), value: isDragging)
+        }
+        .accessibilityElement()
+        .accessibilityValue(Text("\(Int((value * 100).rounded()))%"))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: value = min(value + 0.0625, 1)
+            case .decrement: value = max(value - 0.0625, 0)
+            @unknown default: break
+            }
+        }
+    }
+}
+
+/// 系统音量：画 AM 条，背后藏一个 MPVolumeView 用来真正改音量（也能压掉系统音量 HUD）。
+private struct SystemVolumeBar: View {
+    @State private var model = SystemVolumeModel()
+
+    var body: some View {
+        AMVolumeBar(
+            value: Binding(
+                get: { model.volume },
+                set: { model.setVolume($0) }
+            )
+        )
+        .background {
+            HiddenSystemVolumeView(model: model)
+                .frame(width: 1, height: 1)
+                .opacity(0.01)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+@MainActor
+@Observable
+private final class SystemVolumeModel {
+    var volume: Double = Double(AVAudioSession.sharedInstance().outputVolume)
+    @ObservationIgnored weak var slider: UISlider?
+    @ObservationIgnored private var observation: NSKeyValueObservation?
+
+    init() {
+        observation = AVAudioSession.sharedInstance().observe(
+            \.outputVolume,
+            options: [.new]
+        ) { [weak self] _, change in
+            guard let newValue = change.newValue else { return }
+            Task { @MainActor in self?.volume = Double(newValue) }
+        }
+    }
+
+    func setVolume(_ newValue: Double) {
+        volume = newValue
+        guard let slider else { return }
+        slider.value = Float(newValue)
+        slider.sendActions(for: .valueChanged)
+    }
+}
+
+private struct HiddenSystemVolumeView: UIViewRepresentable {
+    let model: SystemVolumeModel
+
+    func makeUIView(context: Context) -> MPVolumeView {
+        let view = MPVolumeView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+        view.showsRouteButton = false
+        DispatchQueue.main.async {
+            model.slider = view.subviews.compactMap { $0 as? UISlider }.first
+        }
+        return view
+    }
+
+    func updateUIView(_ uiView: MPVolumeView, context: Context) {
+        if model.slider == nil {
+            model.slider = uiView.subviews.compactMap { $0 as? UISlider }.first
+        }
     }
 }

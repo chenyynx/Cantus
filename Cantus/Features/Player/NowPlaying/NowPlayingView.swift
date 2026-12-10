@@ -534,9 +534,10 @@ struct NowPlayingView: View {
     private var dismissalHandle: some View {
         ZStack(alignment: .top) {
             Capsule()
-                .fill(.white.opacity(0.52))
-                .frame(width: 60, height: 5)
-                .padding(.top, 8)
+                // AM IMG_0494：61×4，白 ~36%。
+                .fill(.white.opacity(0.36))
+                .frame(width: 61, height: 4)
+                .padding(.top, 7)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 34)

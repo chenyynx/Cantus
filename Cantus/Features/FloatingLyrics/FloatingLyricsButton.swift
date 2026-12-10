@@ -13,7 +13,7 @@ struct FloatingLyricsButton: View {
                     ? "pip.exit"
                     : "pip.enter"
             )
-            .font(.title3)
+            .font(.system(size: 23, weight: .regular))
             .frame(width: 44, height: 44)
             .background(
                 .white.opacity(floatingLyrics.isActive ? 0.2 : 0),

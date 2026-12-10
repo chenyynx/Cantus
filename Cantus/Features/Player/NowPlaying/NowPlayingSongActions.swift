@@ -6,13 +6,14 @@ struct NowPlayingSongActions: View {
     @Environment(LibraryStore.self) private var library
     @Environment(PlayerStore.self) private var player
     @Environment(ListenTogetherStore.self) private var listenTogether
+    @Environment(FloatingLyricsController.self) private var floatingLyrics
 
     let song: Song
     var showsFavoriteButton = true
 
     @State private var presentedSheet: NowPlayingSongSheet?
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 14) {
             if showsFavoriteButton, song.id > 0, !song.isPodcastProgram {
                 favoriteButton
             }
@@ -52,10 +53,12 @@ struct NowPlayingSongActions: View {
                     ? "star.fill"
                     : "star"
             )
-            .font(.title3.weight(.medium))
-            .frame(width: 40, height: 40)
-            .background(.white.opacity(0.13), in: .circle)
-            .contentShape(.circle)
+            // AM：裸星星，跟三个点并排，不要圆底。
+            .font(.system(size: 22, weight: .regular))
+            .foregroundStyle(.white)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: 32, height: 44)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(
@@ -69,6 +72,20 @@ struct NowPlayingSongActions: View {
             lyricsSourceMenu
 
             Divider()
+            // 小窗（画中画歌词）从底栏挪进菜单，底栏中间让给隔空播放（AM）。
+            Button {
+                floatingLyrics.toggle()
+            } label: {
+                Label(
+                    floatingLyrics.isActive
+                        ? L10n.string("ui.floating_lyrics.close")
+                        : L10n.string("ui.floating_lyrics.open"),
+                    systemImage: floatingLyrics.isActive
+                        ? "pip.exit"
+                        : "pip.enter"
+                )
+            }
+            .disabled(!floatingLyrics.isActive && !floatingLyrics.isPossible)
             Button {
                 presentedSheet = .sleepTimer
             } label: {
@@ -110,18 +127,6 @@ struct NowPlayingSongActions: View {
                         Label(
                             "ui.playlists.add_to",
                             systemImage: "plus.circle"
-                        )
-                    }
-                    Button {
-                        library.toggle(song: song)
-                    } label: {
-                        Label(
-                            library.contains(song: song)
-                                ? L10n.string("ui.common.unfavorite")
-                                : L10n.string("ui.common.favorite"),
-                            systemImage: library.contains(song: song)
-                                ? "star.fill"
-                                : "star"
                         )
                     }
                     Menu {
@@ -213,12 +218,12 @@ struct NowPlayingSongActions: View {
                 }
             }
         } label: {
+            // AM：裸的三个点，没有圆底；右缘离进度条末端约 6pt。
             Image(systemName: "ellipsis")
-                .font(.title3.weight(.semibold))
+                .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(.white.opacity(0.15), in: .circle)
-                .contentShape(.circle)
+                .frame(width: 32, height: 44)
+                .contentShape(.rect)
         }
         .tint(.white)
         .menuOrder(.fixed)

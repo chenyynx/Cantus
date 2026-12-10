@@ -48,7 +48,7 @@ struct NowPlayingBottomControls: View {
                 .frame(height: 31)
 
             interfaceLayer(.volume) {
-                NowPlayingVolumeControl()
+                NowPlayingVolumeControl(showsRoutePicker: false)
             }
 
             Color.clear
