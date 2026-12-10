@@ -591,14 +591,21 @@ struct ContentView: View {
         // 平板的账号入口在侧边栏里，这里不放。
         if !usesTabletNavigation {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            // 系统共享玻璃会按内容加横向内边距，头像那颗就成了扁胶囊、头像只有 28pt。
+            // 对齐 AM：关掉共享背景，自己画 44pt 正圆玻璃，里面 38pt 头像（量自 AM 截图）。
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     presentedSheet = .settings
                 } label: {
                     accountToolbarLabel
+                        .frame(width: AccountToolbarMetrics.glass, height: AccountToolbarMetrics.glass)
+                        .contentShape(.circle)
+                        .glassEffect(.regular.interactive(), in: .circle)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(accountToolbarAccessibilityLabel)
             }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 
@@ -627,15 +634,17 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 28, height: 28)
+            .frame(width: AccountToolbarMetrics.avatar, height: AccountToolbarMetrics.avatar)
             .background(.quaternary, in: .circle)
             .clipShape(.circle)
         } else {
-            MusicToolbarSymbol(
+            Image(
                 systemName: library.isLoggedIn
                     ? "person.crop.circle.fill"
                     : "person.crop.circle"
             )
+            .font(.system(size: 30))
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -717,4 +726,11 @@ struct ContentView: View {
         path.append(route)
         navigationPaths[selectedTab] = path
     }
+}
+
+
+/// AM 右上角头像：44pt 正圆玻璃，38pt 头像，四周约 3pt 玻璃边。
+private enum AccountToolbarMetrics {
+    static let glass: CGFloat = 44
+    static let avatar: CGFloat = 38
 }
