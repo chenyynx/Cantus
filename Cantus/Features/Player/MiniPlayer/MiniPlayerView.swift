@@ -96,7 +96,7 @@ struct MiniPlayerView: View {
                 id: artworkTransitionID,
                 in: artworkTransitionNamespace
             ) { source in
-                source.clipShape(.capsule)
+                source.clipShape(RoundedRectangle(cornerRadius: 999, style: .continuous))
             }
             .simultaneousGesture(trackSwipeGesture)
             .accessibilityAction(named: L10n.string("ui.player.previous")) {
