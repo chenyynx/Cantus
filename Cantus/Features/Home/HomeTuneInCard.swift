@@ -100,24 +100,12 @@ struct HomeTuneInCard: View {
         let shape = RoundedRectangle(cornerRadius: HomeTuneInCardMetrics.radius, style: .continuous)
 
         VStack(alignment: .leading, spacing: HomeTuneInCardMetrics.captionGap) {
-            ZStack {
-                ForEach(mark.decor.indices, id: \.self) { index in
-                    HomeStationDecorView(decor: mark.decor[index])
+            HomeStationFace(mark: mark, kicker: kicker)
+                .background(HomeTuneInCardStyle.background, in: shape)
+                .overlay {
+                    shape.strokeBorder(HomeTuneInCardStyle.border, lineWidth: HomeTuneInCardMetrics.hairline)
                 }
-
-                wordmark
-                    .offset(y: -HomeTuneInCardMetrics.wordmarkLift)
-
-                lockup
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, HomeTuneInCardMetrics.lockupBottom)
-            }
-            .frame(width: HomeTuneInCardMetrics.size.width, height: HomeTuneInCardMetrics.size.height)
-            .background(HomeTuneInCardStyle.background, in: shape)
-            .overlay {
-                shape.strokeBorder(HomeTuneInCardStyle.border, lineWidth: HomeTuneInCardMetrics.hairline)
-            }
-            .clipShape(shape)
+                .clipShape(shape)
 
             Text(caption)
                 .font(.system(size: HomeTuneInCardMetrics.captionSize))
@@ -127,6 +115,29 @@ struct HomeTuneInCard: View {
         .frame(width: HomeTuneInCardMetrics.size.width, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 台标卡面本身（不含底色和描边），141.3 × 79.5pt。
+/// 首页小卡和「每日推荐」详情页封面共用。
+struct HomeStationFace: View {
+    let mark: HomeStationMark
+    let kicker: String
+
+    var body: some View {
+        ZStack {
+            ForEach(mark.decor.indices, id: \.self) { index in
+                HomeStationDecorView(decor: mark.decor[index])
+            }
+
+            wordmark
+                .offset(y: -HomeTuneInCardMetrics.wordmarkLift)
+
+            lockup
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, HomeTuneInCardMetrics.lockupBottom)
+        }
+        .frame(width: HomeTuneInCardMetrics.size.width, height: HomeTuneInCardMetrics.size.height)
     }
 
     private var wordmark: some View {

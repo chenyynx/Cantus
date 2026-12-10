@@ -1142,6 +1142,7 @@
 "ui.home.action.play_hint" = "Start playing %@";
 "ui.home.daily_songs.loading" = "Loading Daily Recommendations";
 "ui.home.daily_songs.refreshing" = "Refreshing";
+"ui.home.daily_songs.updates_daily" = "Updated daily at 6:00 AM";
 "ui.home.daily_songs.refresh" = "New Set";
 "ui.home.daily_songs.refreshing_accessibility" = "Refreshing Daily Recommendations";
 "ui.home.daily_songs.refresh_accessibility" = "Get a New Set of Daily Recommendations";

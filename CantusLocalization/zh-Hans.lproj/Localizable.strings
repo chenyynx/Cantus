@@ -1142,6 +1142,7 @@
 "ui.home.action.play_hint" = "开始播放%@";
 "ui.home.daily_songs.loading" = "正在载入每日推荐";
 "ui.home.daily_songs.refreshing" = "更换中";
+"ui.home.daily_songs.updates_daily" = "每天 6:00 更新";
 "ui.home.daily_songs.refresh" = "换一批";
 "ui.home.daily_songs.refreshing_accessibility" = "正在更换每日推荐";
 "ui.home.daily_songs.refresh_accessibility" = "换一批每日推荐";
