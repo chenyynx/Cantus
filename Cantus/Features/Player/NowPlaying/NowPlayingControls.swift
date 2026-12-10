@@ -450,8 +450,17 @@ struct NowPlayingPageSelector: View {
                     Spacer()
 
                     // AM：中间是隔空播放，无圆圈。
-                    AudioRoutePicker(tint: .white.withAlphaComponent(0.72))
+                    // 系统按钮图标偏小且不能调字号：自己画 23pt 的图标，
+                    // 上面盖一层几乎透明的系统按钮负责点击弹出选择器。
+                    Image(systemName: "airplay.audio")
+                        .font(.system(size: 23, weight: .regular))
+                        .foregroundStyle(.white.opacity(0.72))
                         .frame(width: 44, height: 44)
+                        .overlay {
+                            AudioRoutePicker(tint: .white)
+                                .opacity(0.02)
+                        }
+                        .accessibilityElement(children: .contain)
 
                     Spacer()
 
