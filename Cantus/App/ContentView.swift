@@ -567,20 +567,24 @@ struct ContentView: View {
                 Button {
                     navigate(to: .privateMessages, in: tab)
                 } label: {
-                    MusicToolbarSymbol(systemName: "envelope")
+                    // 私信用对话气泡，不再用信封（信封读起来像邮件）。
+                    MusicToolbarSymbol(systemName: "bubble.left.and.bubble.right")
                 }
                 .accessibilityLabel("ui.messages.private.title")
                 .accessibilityHint("ui.messages.private.open_hint")
                 .accessibilityIdentifier("navigation-private-messages")
             }
 
-            Button {
-                navigate(to: .songRecognition, in: tab)
-            } label: {
-                MusicToolbarSymbol(systemName: "waveform.and.magnifyingglass")
+            // 听歌识曲只放在搜索标签：找歌的入口集中在一处，其他页顶部只剩私信和头像。
+            if tab == .search {
+                Button {
+                    navigate(to: .songRecognition, in: tab)
+                } label: {
+                    MusicToolbarSymbol(systemName: "waveform.and.mic")
+                }
+                .accessibilityLabel("ui.recognition.title")
+                .accessibilityIdentifier("navigation-recognition")
             }
-            .accessibilityLabel("ui.recognition.title")
-            .accessibilityIdentifier("navigation-recognition")
         }
 
         // 头像单独一颗：固定间距把它和前面两个按钮分成两个独立的玻璃胶囊。
