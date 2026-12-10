@@ -6,8 +6,11 @@ struct ArtworkImage: View {
     let url: URL?
     var cornerRadius: CGFloat = 10
     var aspectRatio: CGFloat = 1
+    /// AM 的封面都有一圈极淡的发丝描边，让浅色封面和背景分得开、有实物感。
+    var showsHairline: Bool = true
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         GeometryReader { proxy in
@@ -25,6 +28,13 @@ struct ArtworkImage: View {
         }
         .aspectRatio(aspectRatio, contentMode: .fit)
         .clipShape(.rect(cornerRadius: cornerRadius))
+        .overlay {
+            if showsHairline {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1 / displayScale)
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityHidden(true)
     }
 
@@ -32,11 +42,15 @@ struct ArtworkImage: View {
         guard let url else { return nil }
 
         var request = ImageRequest(url: url)
+        // 布局还没定下来时 GeometryReader 会先给个 0 或很小的尺寸，
+        // 按它降采样会缓存一张极小的图再放大，看起来就糊。
+        // 尺寸还是 0 时不降采样；正常尺寸按实际像素（再留 1.5 倍余量）解码。
+        let side = max(size.width, size.height)
+        guard side >= 8 else { return request }
+        let pixels = ceil(side * displayScale * 1.5)
         request.thumbnail = ImageRequest.ThumbnailOptions(
-            size: CGSize(
-                width: max(size.width, 1),
-                height: max(size.height, 1)
-            ),
+            size: CGSize(width: pixels, height: pixels),
+            unit: .pixels,
             contentMode: .aspectFill
         )
         return request

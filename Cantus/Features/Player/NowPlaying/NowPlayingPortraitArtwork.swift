@@ -15,10 +15,7 @@ struct NowPlayingPortraitArtwork: View {
     @State private var bounceScale: CGFloat = 1
 
     var body: some View {
-        ArtworkImage(
-            url: song.album?.artworkURL,
-            cornerRadius: 12
-        )
+        NowPlayingHighResArtwork(song: song, cornerRadius: 12)
         .scaleEffect(bounceScale)
         .shadow(
             color: .black.opacity(shadowOpacity),

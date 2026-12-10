@@ -384,7 +384,7 @@ struct SongWikiSongReference: Identifiable, Hashable {
     let artworkURLString: String?
 
     var artworkURL: URL? {
-        makeArtworkURL(from: artworkURLString, dimension: 160)
+        makeArtworkURL(from: artworkURLString, dimension: 400)
     }
 }
 
@@ -395,7 +395,7 @@ struct SongWikiPlaylistReference: Identifiable {
     let playCount: Int
 
     var artworkURL: URL? {
-        makeArtworkURL(from: artworkURLString, dimension: 160)
+        makeArtworkURL(from: artworkURLString, dimension: 400)
     }
 
     var playlist: Playlist {

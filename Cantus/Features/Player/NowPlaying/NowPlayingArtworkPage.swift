@@ -61,10 +61,7 @@ struct NowPlayingArtworkPage: View {
 
                 ZStack {
                     if showsArtwork {
-                        ArtworkImage(
-                            url: song.album?.artworkURL,
-                            cornerRadius: 12
-                        )
+                        NowPlayingHighResArtwork(song: song, cornerRadius: 12)
                         .frame(
                             width: displayedArtworkSize,
                             height: displayedArtworkSize

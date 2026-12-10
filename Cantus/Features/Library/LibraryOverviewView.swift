@@ -33,12 +33,11 @@ struct LibraryOverviewView: View {
         [GridItem(.adaptive(minimum: tileSide, maximum: tileSide), spacing: Self.columnSpacing, alignment: .top)]
     }
 
-    /// 「我喜欢的音乐」放最前，其余按网易云返回的顺序。
+    /// 「我喜欢的音乐」放最前（仓库里它不在 favoritePlaylists，要单独取），其余按网易云返回的顺序。
     private var playlists: [Playlist] {
-        let all = library.favoritePlaylists
-        guard let likedID = library.likedPlaylistID,
-              let liked = all.first(where: { $0.id == likedID }) else { return all }
-        return [liked] + all.filter { $0.id != likedID }
+        let others = library.favoritePlaylists.filter { $0.id != library.likedPlaylistID }
+        guard let liked = library.likedPlaylist else { return others }
+        return [liked] + others
     }
 
     var body: some View {
@@ -94,7 +93,7 @@ struct LibraryOverviewView: View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.sectionTitleToContent + 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text("ui.common.playlists")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: 17, weight: .semibold))
                 Spacer()
                 if library.isLoggedIn {
                     Button("ui.playlists.create.title", systemImage: "plus") { showsCreation = true }
@@ -159,27 +158,28 @@ private struct LibraryOverviewRow: View {
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 0) {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(.tint)
-                .frame(width: 28)
+                .foregroundStyle(.primary)
+                .frame(width: 22)
             Text(title)
-                .font(.system(size: 20))
+                .font(.system(size: 15))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
+                .padding(.leading, 16)
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.tertiary)
         }
-        .frame(height: 50)
+        .frame(height: 53)
         .contentShape(.rect)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(.separator)
                 .frame(height: 0.5)
-                .padding(.leading, 42)
+                .padding(.leading, 38)
         }
     }
 }

@@ -13,6 +13,8 @@ final class LibraryStore {
     private(set) var subscribedPodcasts: [Podcast] = []
     private(set) var recentSongs: [Song] = []
     private(set) var likedPlaylistID: Int?
+    /// 「我喜欢的音乐」歌单本身；favoritePlaylists 里不含它。
+    private(set) var likedPlaylist: Playlist?
     private(set) var favoriteSongTotalCount = 0
     private(set) var favoriteSongsNextOffset = 0
     private(set) var isLoadingMoreFavoriteSongs = false
@@ -215,6 +217,7 @@ final class LibraryStore {
                 // 网易云把“我喜欢的音乐”作为返回列表的第一项；参考项目
                 // 同样在歌单页隐藏这一项，歌曲页单独展示其中的歌曲。
                 likedPlaylistID = loadedPlaylists.first?.id
+                likedPlaylist = loadedPlaylists.first
                 favoritePlaylists = Array(loadedPlaylists.dropFirst())
             } catch is CancellationError {
                 return
@@ -754,6 +757,7 @@ final class LibraryStore {
         subscribedPodcasts = []
         recentSongs = []
         likedPlaylistID = nil
+        likedPlaylist = nil
         favoriteSongIDs = []
         favoriteSongIDSet = []
         favoriteStatusCookie = nil
@@ -839,6 +843,7 @@ final class LibraryStore {
         hasMoreSubscribedPodcasts = snapshot.hasMoreSubscribedPodcasts
         recentSongs = snapshot.recentSongs
         likedPlaylistID = snapshot.likedPlaylistID
+        likedPlaylist = snapshot.likedPlaylist
     }
 
     private func persistContentInBackground() {
@@ -865,7 +870,8 @@ final class LibraryStore {
             subscribedPodcastsNextOffset: subscribedPodcastsNextOffset,
             hasMoreSubscribedPodcasts: hasMoreSubscribedPodcasts,
             recentSongs: recentSongs,
-            likedPlaylistID: likedPlaylistID
+            likedPlaylistID: likedPlaylistID,
+            likedPlaylist: likedPlaylist
         )
         await api.pageContentCache.store(snapshot, for: LibraryContentSnapshot.cacheKey)
     }

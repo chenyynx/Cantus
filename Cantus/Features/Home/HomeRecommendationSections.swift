@@ -96,19 +96,10 @@ private struct HomeMediaStrip<Content: View>: View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.sectionTitleToContent) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 19, weight: .bold))   // AM 分区标题：大写高 13.3pt ≈ 19pt Bold
+                    .font(.system(size: 17, weight: .semibold))   // AM 中文分区标题：「音乐不间断」每字 17pt、半粗
 
                 Spacer()
 
-                if let playAll {
-                    Button(action: playAll) {
-                        Label("ui.common.play_all", systemImage: "play.fill")
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    .accessibilityLabel(L10n.format("ui.common.play_named", title))
-                }
             }
             .padding(.horizontal, layout.horizontalPadding)
 
@@ -135,17 +126,8 @@ private struct HomeSectionHeader<Content: View>: View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.sectionTitleToContent) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.system(size: 17, weight: .semibold))
                 Spacer()
-                if let playAll {
-                    Button(action: playAll) {
-                        Label("ui.common.play_all", systemImage: "play.fill")
-                    }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    .accessibilityLabel(L10n.format("ui.common.play_named", title))
-                }
             }
             .padding(.horizontal, layout.horizontalPadding)
             content()

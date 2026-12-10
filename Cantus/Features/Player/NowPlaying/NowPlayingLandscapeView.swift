@@ -89,7 +89,7 @@ struct NowPlayingLandscapeView: View {
     }
 
     private func artwork(side: CGFloat) -> some View {
-        ArtworkImage(url: song.album?.artworkURL, cornerRadius: 12)
+        NowPlayingHighResArtwork(song: song, cornerRadius: 12)
             .frame(width: side, height: side)
             .scaleEffect(player.isPlaying || !settings.shrinksPausedArtwork ? 1 : 0.9)
             .shadow(

@@ -12,6 +12,18 @@ extension EnvironmentValues {
     }
 }
 
+private struct MusicCollectionPaletteKey: EnvironmentKey {
+    static let defaultValue: ArtworkDetailPalette? = nil
+}
+
+extension EnvironmentValues {
+    /// 详情页背景取色，按钮前景要跟它走（AM「播放」胶囊里的字是背景色）。
+    var musicCollectionPalette: ArtworkDetailPalette? {
+        get { self[MusicCollectionPaletteKey.self] }
+        set { self[MusicCollectionPaletteKey.self] = newValue }
+    }
+}
+
 /// Apple Music places artwork beside metadata, followed by a full-width table.
 struct MusicCollectionDetailLayoutView<Header: View, Tracks: View>: View {
     let palette: ArtworkDetailPalette
@@ -51,6 +63,7 @@ struct MusicCollectionDetailLayoutView<Header: View, Tracks: View>: View {
                 )
             }
             .environment(\.musicCollectionDetailMetrics, metrics)
+            .environment(\.musicCollectionPalette, palette)
         }
         .foregroundStyle(.primary)
     }

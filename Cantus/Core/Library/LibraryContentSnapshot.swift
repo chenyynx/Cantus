@@ -18,4 +18,6 @@ struct LibraryContentSnapshot: Codable {
     let hasMoreSubscribedPodcasts: Bool
     let recentSongs: [Song]
     let likedPlaylistID: Int?
+    /// 「我喜欢的音乐」本身（音乐库歌单宫格第一张卡要用封面和数字）。
+    var likedPlaylist: Playlist? = nil
 }

@@ -6,7 +6,7 @@ struct ListenTogetherUser: Decodable, Hashable, Identifiable {
     let avatarURLString: String?
 
     var avatarURL: URL? {
-        makeArtworkURL(from: avatarURLString, dimension: 160)
+        makeArtworkURL(from: avatarURLString, dimension: 300)
     }
 
     private enum CodingKeys: String, CodingKey {

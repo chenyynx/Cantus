@@ -6,7 +6,7 @@ struct SongCommentUser: Decodable, Hashable, Identifiable {
     let avatarURLString: String?
 
     var artworkURL: URL? {
-        makeArtworkURL(from: avatarURLString, dimension: 96)
+        makeArtworkURL(from: avatarURLString, dimension: 200)
     }
 
     enum CodingKeys: String, CodingKey {

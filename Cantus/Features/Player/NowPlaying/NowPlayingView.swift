@@ -28,7 +28,12 @@ struct NowPlayingView: View {
     @State private var showsFullScreenLyrics = false
     /// 当前歌的动态封面原片地址（Apple Music 优先，网易云兜底）；都没有为 nil。
     @State private var motionArtworkURL: URL?
-    @State private var isMotionArtworkReady = false
+    /// 当前已经出画面的那个动态封面视图实例；nil 表示没有。
+    @State private var motionArtworkReadyOwner: UUID?
+    /// motionArtworkURL 属于哪首歌，换歌才清空，同一首重查不重建播放器。
+    @State private var motionArtworkSongID: Song.ID?
+
+    private var isMotionArtworkReady: Bool { motionArtworkReadyOwner != nil }
     @Namespace private var pageArtworkNamespace
 
     private var page: NowPlayingPage {
@@ -67,7 +72,13 @@ struct NowPlayingView: View {
                     NowPlayingMotionArtwork(
                         videoURL: motionArtworkURL,
                         isPlaying: player.isPlaying,
-                        onReadyChange: { isMotionArtworkReady = $0 }
+                        onReadyChange: { owner, ready in
+                            if ready {
+                                motionArtworkReadyOwner = owner
+                            } else if motionArtworkReadyOwner == owner {
+                                motionArtworkReadyOwner = nil
+                            }
+                        }
                     )
                     .id(motionArtworkURL)
                     .transition(.opacity)
@@ -499,15 +510,23 @@ struct NowPlayingView: View {
     }
 
     private func loadMotionArtwork(for song: Song?) async {
-        motionArtworkURL = nil
-        isMotionArtworkReady = false
-        guard let song else { return }
+        guard let song else {
+            motionArtworkURL = nil
+            motionArtworkSongID = nil
+            motionArtworkReadyOwner = nil
+            return
+        }
+        if motionArtworkSongID != song.id {
+            motionArtworkURL = nil
+            motionArtworkReadyOwner = nil
+            motionArtworkSongID = song.id
+        }
         // Apple Music 的素材更清晰、覆盖更多，优先；没有再用网易云的。
         var url = await AppleMusicMotionArtwork.shared.motion(for: song)?.url
         if url == nil, !Task.isCancelled {
             url = try? await api.animatedArtworkVideoURL(for: song)
         }
-        guard !Task.isCancelled, player.currentSong?.id == song.id else { return }
+        guard !Task.isCancelled, player.currentSong?.id == song.id, url != motionArtworkURL else { return }
         withAnimation(.easeInOut(duration: 0.3)) { motionArtworkURL = url }
     }
 

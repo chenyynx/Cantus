@@ -28,6 +28,15 @@ actor AppleMusicMotionArtwork {
     private var tokenTask: Task<String?, Never>?
     /// 按网易云歌曲 id 缓存匹配结果（含「没有」），一次启动内不重复查。
     private var cache: [Int: Motion?] = [:]
+    /// 按网易云歌曲 id 缓存曲库匹配（含「没有」），动态封面和高清静态封面共用。
+    private var matchCache: [Int: Match?] = [:]
+
+    private struct Match: Sendable {
+        let albumID: String
+        let storefront: String
+        /// 形如 https://…/{w}x{h}bb.jpg 的模板。
+        let artworkTemplate: String?
+    }
 
     private let session: URLSession = {
         let configuration = URLSessionConfiguration.default
@@ -35,17 +44,38 @@ actor AppleMusicMotionArtwork {
         return URLSession(configuration: configuration)
     }()
 
+    /// AM 曲库里这首歌的专辑静态封面（默认 3000px，比网易云常见的 1080px 清楚得多）。
+    /// 匹配不到返回 nil，调用方继续用网易云封面。
+    func artworkURL(for song: Song, pixels: Int = 3_000) async -> URL? {
+        guard let match = await match(for: song),
+              let template = match.artworkTemplate else { return nil }
+        let string = template
+            .replacingOccurrences(of: "{w}", with: String(pixels))
+            .replacingOccurrences(of: "{h}", with: String(pixels))
+            .replacingOccurrences(of: "{f}", with: "jpg")
+        return URL(string: string)
+    }
+
     func motion(for song: Song) async -> Motion? {
-        guard song.id > 0, song.musicSource == nil, !song.isPodcastProgram,
-              let artist = song.artists.first?.name, !artist.isEmpty else { return nil }
+        guard song.id > 0 else { return nil }
         if let cached = cache[song.id] { return cached }
 
         var result: Motion?
-        for storefront in Self.storefronts {
-            if let found = await lookup(song: song, artist: artist, storefront: storefront) {
-                result = found
-                break
+        if let match = await match(for: song) {
+            result = await editorialMotion(albumID: match.albumID, storefront: match.storefront)
+            // 国区匹配到了但没有动态素材时，再去美区找一次（美区覆盖更全）。
+            if result == nil, !Task.isCancelled,
+               let artist = song.artists.first?.name,
+               let other = Self.storefronts.first(where: { $0 != match.storefront }),
+               let fallback = await matchAlbum(song: song, artist: artist, storefront: other) {
+                result = await editorialMotion(albumID: fallback.albumID, storefront: other)
             }
+        }
+        // 查到一半被取消（比如刚打开就关掉播放页）或网络抖了，不能把「没有」记下来，
+        // 否则这首歌在这次启动里就再也不出视频了。
+        if Task.isCancelled { return nil }
+        if let found = result {
+            result = Motion(url: await Self.sharpestVariant(of: found.url, session: session), aspectRatio: found.aspectRatio)
             if Task.isCancelled { return nil }
         }
         cache.updateValue(result, forKey: song.id)
@@ -55,14 +85,26 @@ actor AppleMusicMotionArtwork {
 
     // MARK: - Lookup
 
-    private func lookup(song: Song, artist: String, storefront: String) async -> Motion? {
-        guard let albumID = await matchAlbumID(song: song, artist: artist, storefront: storefront) else {
-            return nil
+    private func match(for song: Song) async -> Match? {
+        guard song.id > 0, song.musicSource == nil, !song.isPodcastProgram,
+              let artist = song.artists.first?.name, !artist.isEmpty else { return nil }
+        if let cached = matchCache[song.id] { return cached }
+
+        var result: Match?
+        for storefront in Self.storefronts {
+            if let found = await matchAlbum(song: song, artist: artist, storefront: storefront) {
+                result = found
+                break
+            }
+            if Task.isCancelled { return nil }
         }
-        return await editorialMotion(albumID: albumID, storefront: storefront)
+        // 被取消时不记「没有」，下次还能再查。
+        if Task.isCancelled { return nil }
+        matchCache.updateValue(result, forKey: song.id)
+        return result
     }
 
-    private func matchAlbumID(song: Song, artist: String, storefront: String) async -> String? {
+    private func matchAlbum(song: Song, artist: String, storefront: String) async -> Match? {
         let term = "\(song.name) \(artist)"
         guard let json = await get(
             "/v1/catalog/\(storefront)/search",
@@ -78,7 +120,7 @@ actor AppleMusicMotionArtwork {
         let wantedDuration = Double(song.durationMS) / 1000
 
         // 歌名必须对上、歌手至少一个对上；同名多版本时优先专辑名、再看时长。
-        var best: (score: Int, albumID: String)?
+        var best: (score: Int, albumID: String, artwork: String?)?
         for item in songs {
             guard let attributes = item["attributes"] as? [String: Any],
                   let name = attributes["name"] as? String,
@@ -96,9 +138,11 @@ actor AppleMusicMotionArtwork {
                Self.normalized(albumName) == wantedAlbum { score += 4 }
             if let ms = attributes["durationInMillis"] as? Double, wantedDuration > 0,
                abs(ms / 1000 - wantedDuration) < 3 { score += 1 }
-            if best == nil || score > best!.score { best = (score, albumID) }
+            let artwork = (attributes["artwork"] as? [String: Any])?["url"] as? String
+            if best == nil || score > best!.score { best = (score, albumID, artwork) }
         }
-        return best?.albumID
+        guard let best else { return nil }
+        return Match(albumID: best.albumID, storefront: storefront, artworkTemplate: best.artwork)
     }
 
     private func editorialMotion(albumID: String, storefront: String) async -> Motion? {
@@ -197,6 +241,42 @@ actor AppleMusicMotionArtwork {
         }
         logger.error("AM web token not found")
         return nil
+    }
+
+    // MARK: - HLS 档位
+
+    /// AM 的 master playlist 里从 310×414 到 2048×2732 有二十多档，交给 AVPlayer 自适应的话，
+    /// 网速估得保守时会一直停在低档，画面又糊、又可能迟迟不出。
+    /// 这里直接挑分辨率最高的一档，同分辨率取码率最低的；解析失败退回 master。
+    private static func sharpestVariant(of master: URL, session: URLSession) async -> URL {
+        guard let (data, _) = try? await session.data(from: master),
+              let text = String(data: data, encoding: .utf8),
+              text.contains("#EXT-X-STREAM-INF") else { return master }
+        let lines = text.components(separatedBy: .newlines)
+        var best: (width: Int, bandwidth: Int, url: URL)?
+        for (index, line) in lines.enumerated() where line.hasPrefix("#EXT-X-STREAM-INF") {
+            guard index + 1 < lines.count,
+                  let resolution = attribute("RESOLUTION", in: line),
+                  let width = Int(resolution.split(separator: "x").first ?? ""),
+                  let bandwidth = Int(attribute("BANDWIDTH", in: line) ?? ""),
+                  let url = URL(string: lines[index + 1].trimmingCharacters(in: .whitespaces), relativeTo: master)?.absoluteURL
+            else { continue }
+            if let current = best,
+               current.width > width || (current.width == width && current.bandwidth <= bandwidth) {
+                continue
+            }
+            best = (width, bandwidth, url)
+        }
+        return best?.url ?? master
+    }
+
+    /// 取 `NAME=value`；value 可能带引号。BANDWIDTH 不能误匹配 AVERAGE-BANDWIDTH。
+    private static func attribute(_ name: String, in line: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: "(?:^|[:,])\\Q\(name)\\E=(\"[^\"]*\"|[^,]*)") else { return nil }
+        let range = NSRange(line.startIndex..., in: line)
+        guard let match = regex.firstMatch(in: line, range: range),
+              let valueRange = Range(match.range(at: 1), in: line) else { return nil }
+        return line[valueRange].trimmingCharacters(in: CharacterSet(charactersIn: "\""))
     }
 
     // MARK: - Helpers

@@ -38,7 +38,7 @@ struct AlbumDetailContent: View {
                 tracks: songs,
                 searchQuery: searchQuery,
                 sourceID: album.id,
-                albumArtworkURL: album.artworkURL(dimension: 160),
+                albumArtworkURL: album.artworkURL(dimension: 300),
                 loadingTitle: L10n.string("ui.album.loading"),
                 isLoading: isLoading,
                 failureMessage: failureMessage,

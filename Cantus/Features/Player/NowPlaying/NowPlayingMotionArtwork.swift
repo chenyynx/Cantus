@@ -8,13 +8,16 @@ import UIKit
 ///
 /// 来源：Apple Music 专辑动态封面（HLS，最高 2048×2732）优先，没有再用网易云动态封面（mp4）。
 /// 清晰度：原片不转码不模糊；宽度按屏宽等比缩放，不为铺满整屏放大裁切；
-/// 实际显示分辨率不到 1000px 宽时不露出，退回静态封面。
+/// 有画面就显示，不设分辨率门槛。
 struct NowPlayingMotionArtwork: View {
     let videoURL: URL
     let isPlaying: Bool
     /// 视频真正有画面后回调，外面据此把方形封面收起来。
-    var onReadyChange: (Bool) -> Void = { _ in }
+    /// 带上本实例的 id：换歌/重开时旧视图的「不可用」可能晚于新视图的「可用」才到，
+    /// 外面只认当前持有者，避免新视频明明好了却被旧视图的消失回调盖掉。
+    var onReadyChange: (UUID, Bool) -> Void = { _, _ in }
 
+    @State private var instanceID = UUID()
     @State private var aspectRatio: CGFloat?
     @State private var isReady = false
 
@@ -28,7 +31,7 @@ struct NowPlayingMotionArtwork: View {
                 onAspectRatio: { aspectRatio = $0 },
                 onReady: { ready in
                     withAnimation(.easeInOut(duration: 0.45)) { isReady = ready }
-                    onReadyChange(ready)
+                    onReadyChange(instanceID, ready)
                 }
             )
             .frame(width: width, height: height)
@@ -50,7 +53,7 @@ struct NowPlayingMotionArtwork: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .onDisappear { onReadyChange(false) }
+        .onDisappear { onReadyChange(instanceID, false) }
     }
 }
 
@@ -96,8 +99,6 @@ final class MotionArtworkUIView: UIView {
     private var sizeObservation: NSKeyValueObservation?
     private var isSharpEnough = false
     private var wantsPlaying = false
-    /// iPhone 竖屏物理宽度约 1080–1320px；低于这个的片源一律不放。
-    static let minimumPixelWidth: CGFloat = 1000
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -125,7 +126,7 @@ final class MotionArtworkUIView: UIView {
         updateReady()
 
         // HLS（Apple Music）和 mp4（网易云）都走这里。HLS 会先放低码率再升档，
-        // 所以按「当前真正在显示的分辨率」判断，够清晰才露出来，绝不显示低清那几秒。
+        // Apple Music 那边已经直接选了最高一档。
         let item = AVPlayerItem(url: url)
         item.preferredPeakBitRate = 0
         item.preferredMaximumResolution = .zero
@@ -142,9 +143,8 @@ final class MotionArtworkUIView: UIView {
     private func handlePresentationSize(_ size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
         onAspectRatio?(size.width / size.height)
-        let sharp = size.width >= Self.minimumPixelWidth
-        // 一旦清晰过就保持显示，循环切换片段时不来回闪。
-        if sharp, !isSharpEnough {
+        // 不设清晰度门槛：有画面就露出。
+        if !isSharpEnough {
             isSharpEnough = true
             updateReady()
         }

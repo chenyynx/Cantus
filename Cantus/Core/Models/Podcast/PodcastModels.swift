@@ -6,7 +6,7 @@ nonisolated struct PodcastHost: Codable, Hashable, Identifiable {
     let avatarURLString: String?
 
     var artworkURL: URL? {
-        makeArtworkURL(from: avatarURLString, dimension: 320)
+        makeArtworkURL(from: avatarURLString, dimension: 400)
     }
 
     enum CodingKeys: String, CodingKey {
@@ -199,7 +199,7 @@ struct PodcastCategory: Decodable, Hashable, Identifiable {
     let picURLString: String?
 
     var artworkURL: URL? {
-        makeArtworkURL(from: picURLString, dimension: 192)
+        makeArtworkURL(from: picURLString, dimension: 400)
     }
 
     var localizedName: String {

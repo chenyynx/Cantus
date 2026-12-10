@@ -355,92 +355,120 @@ struct MusicCollectionPrimaryActions: View {
 
     @Environment(PlayerStore.self) private var player
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.musicCollectionDetailMetrics) private var detailMetrics
+    @Environment(\.musicCollectionPalette) private var palette
+
+    /// 量自 AM 歌单详情（IMG_0476）：圆钮 48pt，「播放」胶囊 146×48，间距 13pt，
+    /// 不是液态玻璃：圆钮是 8% 白底 + 发丝白描边，胶囊是实心白、字用背景色。
+    private enum AM {
+        static let height: CGFloat = 48
+        static let playWidth: CGFloat = 146
+        static let spacing: CGFloat = 13
+        static let iconSize: CGFloat = 20
+        static let labelSize: CGFloat = 17
+        static let playIconSize: CGFloat = 15
+    }
 
     var body: some View {
-        GlassEffectContainer(spacing: detailMetrics.usesAdaptiveHeader ? 10 : 14) {
-            HStack(spacing: detailMetrics.usesAdaptiveHeader ? 10 : 14) {
-                Button {
-                    Task {
-                        if let onPlayAll {
-                            await onPlayAll(true)
-                        } else {
-                            await player.playAll(
-                                tracks.shuffled(),
-                                sourceID: sourceID
-                            )
-                        }
-                    }
-                } label: {
-                    Image(systemName: "shuffle")
-                        .font(.title2.weight(.semibold))
-                        .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(detailMetrics.usesAdaptiveHeader ? .regular : .large)
-                .disabled(tracks.isEmpty || isPreparingPlayback)
-                .accessibilityLabel("ui.player.shuffle")
-
-                Button {
-                    Task {
-                        if let onPlayAll {
-                            await onPlayAll(false)
-                        } else {
-                            await player.playAll(
-                                tracks,
-                                sourceID: sourceID
-                            )
-                        }
-                    }
-                } label: {
-                    Group {
-                        if isPreparingPlayback {
-                            HStack(spacing: 8) {
-                                ProgressView()
-                                Text("ui.downloads.preparing")
-                            }
-                        } else {
-                            Label("ui.common.play", systemImage: "play.fill")
-                        }
-                    }
-                    .font(detailMetrics.usesAdaptiveHeader ? .body.weight(.semibold) : .title3.weight(.bold))
-                    .frame(minWidth: detailMetrics.usesAdaptiveHeader ? 76 : 116, minHeight: 30)
-                }
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.capsule)
-                .controlSize(detailMetrics.usesAdaptiveHeader ? .regular : .large)
-                .tint(primaryActionBackground)
-                .foregroundStyle(primaryActionForeground)
-                .disabled(tracks.isEmpty || isPreparingPlayback)
-
-                Button(action: onToggleSaved) {
-                    Image(
-                        systemName: isSaved ? "checkmark" : "plus"
-                    )
-                    .font(.title2.weight(.semibold))
-                    .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(detailMetrics.usesAdaptiveHeader ? .regular : .large)
-                .accessibilityLabel(
-                    isSaved
-                        ? L10n.string("ui.common.unfavorite")
-                        : L10n.string("ui.common.favorite")
-                )
+        HStack(spacing: detailMetrics.usesAdaptiveHeader ? 10 : AM.spacing) {
+            circleButton(systemImage: "shuffle", label: L10n.string("ui.player.shuffle")) {
+                Task { await play(shuffled: true) }
             }
+            .disabled(tracks.isEmpty || isPreparingPlayback)
+
+            Button {
+                Task { await play(shuffled: false) }
+            } label: {
+                Group {
+                    if isPreparingPlayback {
+                        HStack(spacing: 8) {
+                            ProgressView().tint(playForeground)
+                            Text("ui.downloads.preparing")
+                        }
+                    } else {
+                        HStack(spacing: 8) {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: AM.playIconSize, weight: .bold))
+                            Text("ui.common.play")
+                        }
+                    }
+                }
+                .font(.system(size: AM.labelSize, weight: .semibold))
+                .foregroundStyle(playForeground)
+                .frame(width: detailMetrics.usesAdaptiveHeader ? nil : AM.playWidth, height: AM.height)
+                .padding(.horizontal, detailMetrics.usesAdaptiveHeader ? 24 : 0)
+                .background(playBackground, in: .capsule)
+                .contentShape(.capsule)
+            }
+            .buttonStyle(AMPressStyle())
+            .disabled(tracks.isEmpty || isPreparingPlayback)
+
+            circleButton(
+                systemImage: isSaved ? "checkmark" : "plus",
+                label: isSaved ? L10n.string("ui.common.unfavorite") : L10n.string("ui.common.favorite"),
+                action: onToggleSaved
+            )
         }
     }
 
-    private var primaryActionBackground: Color {
-        if detailMetrics.usesAdaptiveHeader { return .red }
-        return colorScheme == .dark ? .white : .black
+    private func circleButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: AM.iconSize, weight: .semibold))
+                .foregroundStyle(onDarkBackdrop ? Color.white : Color.black)
+                .frame(width: AM.height, height: AM.height)
+                .background(Circle().fill((onDarkBackdrop ? Color.white : Color.black).opacity(0.08)))
+                .overlay(
+                    Circle().strokeBorder(
+                        (onDarkBackdrop ? Color.white : Color.black).opacity(0.28),
+                        lineWidth: 1 / displayScale
+                    )
+                )
+                .contentShape(.circle)
+        }
+        .buttonStyle(AMPressStyle())
+        .accessibilityLabel(label)
     }
 
-    private var primaryActionForeground: Color {
+    private func play(shuffled: Bool) async {
+        if let onPlayAll {
+            await onPlayAll(shuffled)
+        } else {
+            await player.playAll(shuffled ? tracks.shuffled() : tracks, sourceID: sourceID)
+        }
+    }
+
+    /// 背景是深色取色（或系统深色）时按 AM 深底配色：白钮、白图标。
+    private var onDarkBackdrop: Bool {
+        palette?.prefersDarkAppearance ?? (colorScheme == .dark)
+    }
+
+    private var paletteBackground: Color? {
+        guard let rgb = palette?.backgroundRGB else { return nil }
+        return Color(red: rgb.x, green: rgb.y, blue: rgb.z)
+    }
+
+    private var playBackground: Color {
+        if detailMetrics.usesAdaptiveHeader { return .red }
+        return onDarkBackdrop ? .white : .black
+    }
+
+    private var playForeground: Color {
         if detailMetrics.usesAdaptiveHeader { return .white }
-        return colorScheme == .dark ? .black : .white
+        return paletteBackground ?? (onDarkBackdrop ? .black : .white)
+    }
+}
+
+/// 按下时略微缩小变暗，跟 AM 一样没有玻璃高光。
+private struct AMPressStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 

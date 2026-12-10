@@ -16,10 +16,6 @@ struct MiniPlayerView: View {
                     HStack(spacing: isInline ? 8 : 10) {
                         ArtworkImage(url: song.album?.artworkURL, cornerRadius: 6)
                             .frame(width: artworkSize, height: artworkSize)
-                            .matchedTransitionSource(
-                                id: artworkTransitionID,
-                                in: artworkTransitionNamespace
-                            )
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text(song.name)
@@ -93,6 +89,15 @@ struct MiniPlayerView: View {
             .padding(.vertical, isInline ? 3 : 6)
             .frame(maxWidth: .infinity)
             .contentShape(.rect)
+            // 展开动画从整条迷你播放器长出来（AM 也是这样），而不是从 44pt 小封面：
+            // 小封面是正方形、播放页是竖长的，zoom 转场按填满比例起步，
+            // 展开第一帧小封面会被撑大一截；收起时方向相反所以看着正常。
+            .matchedTransitionSource(
+                id: artworkTransitionID,
+                in: artworkTransitionNamespace
+            ) { source in
+                source.clipShape(.capsule)
+            }
             .simultaneousGesture(trackSwipeGesture)
             .accessibilityAction(named: L10n.string("ui.player.previous")) {
                 Task { await player.previous() }
