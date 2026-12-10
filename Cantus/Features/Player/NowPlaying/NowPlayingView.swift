@@ -12,6 +12,7 @@ struct NowPlayingView: View {
     @Environment(PlayerStore.self) private var player
     @Environment(AppSettings.self) private var settings
     @Environment(LyricsStore.self) private var lyricsStore
+    @Environment(NeteaseAPI.self) private var api
 
     @State private var pageTransition: NowPlayingTransitionCoordinator
     @State private var showsLyricsControls = true
@@ -25,6 +26,9 @@ struct NowPlayingView: View {
     @State private var hasDisplayDivision = false
     @State private var viewportSize = CGSize.zero
     @State private var showsFullScreenLyrics = false
+    /// 当前歌的网易云动态封面原片地址；没有动态封面的歌为 nil。
+    @State private var motionArtworkURL: URL?
+    @State private var isMotionArtworkReady = false
     @Namespace private var pageArtworkNamespace
 
     private var page: NowPlayingPage {
@@ -56,6 +60,17 @@ struct NowPlayingView: View {
                         isBehindLyrics:
                             page == .lyrics
                     )
+                }
+
+                if let motionArtworkURL,
+                   showsMotionArtwork(in: proxy.size) {
+                    NowPlayingMotionArtwork(
+                        videoURL: motionArtworkURL,
+                        isPlaying: player.isPlaying,
+                        onReadyChange: { isMotionArtworkReady = $0 }
+                    )
+                    .id(motionArtworkURL)
+                    .transition(.opacity)
                 }
 
                 if let song = player.currentSong {
@@ -163,6 +178,9 @@ struct NowPlayingView: View {
         .preferredColorScheme(.dark)
         .task(id: beatAnalysisTaskID) {
             await loadBeatTimeline()
+        }
+        .task(id: player.currentSong?.id) {
+            await loadMotionArtwork(for: player.currentSong)
         }
         .task(id: usesFullScreenTextPV) {
             guard usesFullScreenTextPV else {
@@ -466,6 +484,29 @@ struct NowPlayingView: View {
                 && (UIDevice.current.userInterfaceIdiom == .pad || horizontalSizeClass == .regular))
     }
 
+    /// 竖屏手机的封面页才放动态封面；歌词、队列、横屏、iPad、全屏歌词都不放。
+    private func showsMotionArtwork(in size: CGSize) -> Bool {
+        page == .artwork
+            && size.height > size.width
+            && !usesExpandedLayout
+            && !usesFullScreenTextPV
+            && !showsFullScreenLyrics
+            && player.currentSong != nil
+    }
+
+    private var motionArtworkCoversSquare: Bool {
+        isMotionArtworkReady && motionArtworkURL != nil && page == .artwork
+    }
+
+    private func loadMotionArtwork(for song: Song?) async {
+        motionArtworkURL = nil
+        isMotionArtworkReady = false
+        guard let song else { return }
+        let url = try? await api.animatedArtworkVideoURL(for: song)
+        guard !Task.isCancelled, player.currentSong?.id == song.id else { return }
+        withAnimation(.easeInOut(duration: 0.3)) { motionArtworkURL = url }
+    }
+
     private var usesMonochromeLyricsBackground: Bool {
         page == .lyrics && settings.lyricsStyle.usesMonochromePlayerBackground
     }
@@ -536,6 +577,9 @@ struct NowPlayingView: View {
                         song: song,
                         isArtworkPage: page == .artwork
                     )
+                    // 动态封面有画面时，方形封面让位给顶部的视频。
+                    .opacity(motionArtworkCoversSquare ? 0 : 1)
+                    .animation(.easeInOut(duration: 0.45), value: motionArtworkCoversSquare)
                     .frame(
                         width: portraitArtworkFrame.width,
                         height: portraitArtworkFrame.height
