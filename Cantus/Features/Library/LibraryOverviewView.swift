@@ -123,7 +123,8 @@ struct LibraryOverviewView: View {
                                 title: playlist.name,
                                 artworkURL: playlist.artworkURL,
                                 side: tileSide,
-                                subtitle: L10n.format("ui.common.song_count", playlist.trackCount)
+                                playCountBadge: Self.compactCount(playlist.playCount),
+                                trackCountBadge: L10n.format("ui.common.track_count_short", playlist.trackCount)
                             )
                         }
                         .buttonStyle(.plain)
@@ -133,6 +134,10 @@ struct LibraryOverviewView: View {
                 .padding(.horizontal, Self.horizontalPadding)
             }
         }
+    }
+
+    private static func compactCount(_ count: Int) -> String {
+        count.formatted(.number.notation(.compactName).locale(L10n.locale))
     }
 
     private var loginPrompt: some View {

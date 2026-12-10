@@ -53,6 +53,10 @@ struct HomeStationTile: View {
     /// 方块边长；默认是首页 109.4pt，音乐库两列宫格传更大的值，圆角按比例放大。
     var side: CGFloat = AMRadioMetrics.tileSide
     var subtitle: String? = nil
+    /// 封面右上角播放次数角标（音乐库歌单卡用），nil 不显示。
+    var playCountBadge: String? = nil
+    /// 封面左下角歌曲数角标，nil 不显示。
+    var trackCountBadge: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.topCardCaptionGap) {
@@ -61,6 +65,18 @@ struct HomeStationTile: View {
             ArtworkImage(url: artworkURL, cornerRadius: 0)
                 .frame(width: side, height: side)
                 .background(.amTileFill)
+                .overlay(alignment: .topTrailing) {
+                    if let playCountBadge {
+                        HomeTileBadge(text: playCountBadge, systemImage: "play.fill")
+                            .padding(10)
+                    }
+                }
+                .overlay(alignment: .bottomLeading) {
+                    if let trackCountBadge {
+                        HomeTileBadge(text: trackCountBadge, systemImage: "music.note")
+                            .padding(10)
+                    }
+                }
                 .clipShape(shape)
                 .overlay { shape.strokeBorder(.amTileStroke, lineWidth: 1 / displayScale) }
                 .shadow(
@@ -157,5 +173,29 @@ struct HomePagedList<Item: Identifiable, Row: View>: View {
         .contentMargins(.horizontal, layout.horizontalPadding, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
+    }
+}
+
+
+/// 封面上的半透明小角标：图标 + 数字，深色毛玻璃底，任何封面上都看得清。
+struct HomeTileBadge: View {
+    let text: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: systemImage)
+                .font(.system(size: 9, weight: .bold))
+            Text(text)
+                .font(.system(size: 11, weight: .semibold))
+                .monospacedDigit()
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 7)
+        .frame(height: 20)
+        .background(.black.opacity(0.28), in: .capsule)
+        .background(.ultraThinMaterial.opacity(0.6), in: .capsule)
+        .environment(\.colorScheme, .dark)
+        .lineLimit(1)
     }
 }

@@ -2269,3 +2269,5 @@
 "ui.desktop.artist.all_albums" = "All Albums";
 "ui.desktop.artist.all_songs" = "All Songs";
 "ui.desktop.artist.catalog_empty" = "No releases available";
+
+"ui.common.track_count_short" = "%ld";
