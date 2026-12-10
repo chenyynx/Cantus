@@ -521,11 +521,8 @@ struct NowPlayingView: View {
             motionArtworkReadyOwner = nil
             motionArtworkSongID = song.id
         }
-        // Apple Music 的素材更清晰、覆盖更多，优先；没有再用网易云的。
-        var url = await AppleMusicMotionArtwork.shared.motion(for: song)?.url
-        if url == nil, !Task.isCancelled {
-            url = try? await api.animatedArtworkVideoURL(for: song)
-        }
+        // 只用 Apple Music 的动态封面（3:4 竖版、清晰）；网易云的近方形片子铺不满，已停用。
+        let url = await AppleMusicMotionArtwork.shared.motion(for: song)?.url
         guard !Task.isCancelled, player.currentSong?.id == song.id, url != motionArtworkURL else { return }
         withAnimation(.easeInOut(duration: 0.3)) { motionArtworkURL = url }
     }

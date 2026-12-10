@@ -64,6 +64,10 @@ jobs:
               PLATFORMS='[]'
               echo "Skipping main commit already covered by tag builds / 跳过已由标签构建覆盖的 main 分支提交：${MATCHING_TAGS}"
             fi
+            # main 日常构建只出 iOS（含手表），macOS 只在 _mac 标签时构建，省时间。
+            [[ "${SHOULD_BUILD}" == "true" ]] && PLATFORMS='["ios"]'
+          elif [[ "${GITHUB_EVENT_NAME}" == "pull_request" || "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            PLATFORMS='["ios"]'
           elif [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             if [[ "${GITHUB_REF_NAME}" == *_mac ]]; then
               if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+_mac$ ]]; then
