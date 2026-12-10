@@ -6,8 +6,9 @@ import UIKit
 /// AM 式动态封面：网易云「歌曲动态封面」的原始视频，静音循环，铺满屏宽、贴顶，
 /// 下沿渐隐进播放器背景。只有有动态封面的歌才出现，其余照旧显示方形封面。
 ///
-/// 清晰度：直接播网易云给的原始 mp4，不转码、不模糊；宽度按屏宽等比缩放，
-/// 不为了铺满整屏放大裁切。视频第一帧画好前不显示，避免先闪一下低清。
+/// 来源：Apple Music 专辑动态封面（HLS，最高 2048×2732）优先，没有再用网易云动态封面（mp4）。
+/// 清晰度：原片不转码不模糊；宽度按屏宽等比缩放，不为铺满整屏放大裁切；
+/// 实际显示分辨率不到 1000px 宽时不露出，退回静态封面。
 struct NowPlayingMotionArtwork: View {
     let videoURL: URL
     let isPlaying: Bool
@@ -92,6 +93,8 @@ final class MotionArtworkUIView: UIView {
     private var looper: AVPlayerLooper?
     private var readyObservation: NSKeyValueObservation?
     private var loadTask: Task<Void, Never>?
+    private var sizeObservation: NSKeyValueObservation?
+    private var isSharpEnough = false
     private var wantsPlaying = false
     /// iPhone 竖屏物理宽度约 1080–1320px；低于这个的片源一律不放。
     static let minimumPixelWidth: CGFloat = 1000
@@ -105,9 +108,8 @@ final class MotionArtworkUIView: UIView {
         player.audiovisualBackgroundPlaybackPolicy = .pauses
         playerLayer.player = player
         playerLayer.videoGravity = .resizeAspectFill
-        readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] layer, _ in
-            let ready = layer.isReadyForDisplay
-            Task { @MainActor in self?.onReady?(ready) }
+        readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in self?.updateReady() }
         }
     }
 
@@ -116,29 +118,40 @@ final class MotionArtworkUIView: UIView {
     func load(_ url: URL) {
         loadedURL = url
         loadTask?.cancel()
+        sizeObservation?.invalidate()
         looper?.disableLooping()
         player.removeAllItems()
-        onReady?(false)
+        isSharpEnough = false
+        updateReady()
 
-        let asset = AVURLAsset(url: url)
-        loadTask = Task { @MainActor [weak self] in
-            var isSharpEnough = false
-            if let track = try? await asset.loadTracks(withMediaType: .video).first,
-               let (size, transform) = try? await track.load(.naturalSize, .preferredTransform) {
-                let oriented = size.applying(transform)
-                let width = abs(oriented.width), height = abs(oriented.height)
-                if width > 0, height > 0 { self?.onAspectRatio?(width / height) }
-                // 低于屏幕物理宽度的片源放大会糊，宁可不放，退回静态封面。
-                isSharpEnough = width >= Self.minimumPixelWidth
-            }
-            guard let self, !Task.isCancelled, self.loadedURL == url, isSharpEnough else { return }
-            let item = AVPlayerItem(asset: asset)
-            // 不限码率、不限分辨率：拿原片最高清那一路。
-            item.preferredPeakBitRate = 0
-            item.preferredMaximumResolution = .zero
-            self.looper = AVPlayerLooper(player: self.player, templateItem: item)
-            if self.wantsPlaying { self.player.play() }
+        // HLS（Apple Music）和 mp4（网易云）都走这里。HLS 会先放低码率再升档，
+        // 所以按「当前真正在显示的分辨率」判断，够清晰才露出来，绝不显示低清那几秒。
+        let item = AVPlayerItem(url: url)
+        item.preferredPeakBitRate = 0
+        item.preferredMaximumResolution = .zero
+        item.preferredForwardBufferDuration = 4
+        let looper = AVPlayerLooper(player: player, templateItem: item)
+        self.looper = looper
+        sizeObservation = player.observe(\.currentItem?.presentationSize, options: [.initial, .new]) { [weak self] player, _ in
+            let size = player.currentItem?.presentationSize ?? .zero
+            Task { @MainActor in self?.handlePresentationSize(size) }
         }
+        if wantsPlaying { player.play() }
+    }
+
+    private func handlePresentationSize(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        onAspectRatio?(size.width / size.height)
+        let sharp = size.width >= Self.minimumPixelWidth
+        // 一旦清晰过就保持显示，循环切换片段时不来回闪。
+        if sharp, !isSharpEnough {
+            isSharpEnough = true
+            updateReady()
+        }
+    }
+
+    private func updateReady() {
+        onReady?(isSharpEnough && playerLayer.isReadyForDisplay)
     }
 
     func setPlaying(_ playing: Bool) {
@@ -149,6 +162,7 @@ final class MotionArtworkUIView: UIView {
     func tearDown() {
         loadTask?.cancel()
         readyObservation?.invalidate()
+        sizeObservation?.invalidate()
         looper?.disableLooping()
         player.pause()
         player.removeAllItems()

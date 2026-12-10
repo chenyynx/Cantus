@@ -26,7 +26,7 @@ struct NowPlayingView: View {
     @State private var hasDisplayDivision = false
     @State private var viewportSize = CGSize.zero
     @State private var showsFullScreenLyrics = false
-    /// 当前歌的网易云动态封面原片地址；没有动态封面的歌为 nil。
+    /// 当前歌的动态封面原片地址（Apple Music 优先，网易云兜底）；都没有为 nil。
     @State private var motionArtworkURL: URL?
     @State private var isMotionArtworkReady = false
     @Namespace private var pageArtworkNamespace
@@ -502,7 +502,11 @@ struct NowPlayingView: View {
         motionArtworkURL = nil
         isMotionArtworkReady = false
         guard let song else { return }
-        let url = try? await api.animatedArtworkVideoURL(for: song)
+        // Apple Music 的素材更清晰、覆盖更多，优先；没有再用网易云的。
+        var url = await AppleMusicMotionArtwork.shared.motion(for: song)?.url
+        if url == nil, !Task.isCancelled {
+            url = try? await api.animatedArtworkVideoURL(for: song)
+        }
         guard !Task.isCancelled, player.currentSong?.id == song.id else { return }
         withAnimation(.easeInOut(duration: 0.3)) { motionArtworkURL = url }
     }
