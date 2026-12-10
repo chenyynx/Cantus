@@ -93,6 +93,8 @@ final class MotionArtworkUIView: UIView {
     private var readyObservation: NSKeyValueObservation?
     private var loadTask: Task<Void, Never>?
     private var wantsPlaying = false
+    /// iPhone 竖屏物理宽度约 1080–1320px；低于这个的片源一律不放。
+    static let minimumPixelWidth: CGFloat = 1000
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -120,13 +122,16 @@ final class MotionArtworkUIView: UIView {
 
         let asset = AVURLAsset(url: url)
         loadTask = Task { @MainActor [weak self] in
+            var isSharpEnough = false
             if let track = try? await asset.loadTracks(withMediaType: .video).first,
                let (size, transform) = try? await track.load(.naturalSize, .preferredTransform) {
                 let oriented = size.applying(transform)
                 let width = abs(oriented.width), height = abs(oriented.height)
                 if width > 0, height > 0 { self?.onAspectRatio?(width / height) }
+                // 低于屏幕物理宽度的片源放大会糊，宁可不放，退回静态封面。
+                isSharpEnough = width >= Self.minimumPixelWidth
             }
-            guard let self, !Task.isCancelled, self.loadedURL == url else { return }
+            guard let self, !Task.isCancelled, self.loadedURL == url, isSharpEnough else { return }
             let item = AVPlayerItem(asset: asset)
             // 不限码率、不限分辨率：拿原片最高清那一路。
             item.preferredPeakBitRate = 0
