@@ -100,6 +100,10 @@ final class MotionArtworkUIView: UIView {
     private var sizeObservation: NSKeyValueObservation?
     private var isSharpEnough = false
     private var wantsPlaying = false
+    /// 这一条视频已经出过画面。切后台再回来时 AVPlayerLayer 会短暂把
+    /// isReadyForDisplay 置回 false（系统回收了视频图层），之前据此通知外面
+    /// 「不可用」，方形封面就闪出来一下。出过画面后只在换片时才重置。
+    private var hasShownFrame = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -135,6 +139,14 @@ final class MotionArtworkUIView: UIView {
             UIColor.black.withAlphaComponent(0.42).cgColor,
         ]
         layer.addSublayer(dimLayer)
+
+        // 回前台立刻续播，让图层尽快重新出帧（policy 为 .pauses，后台会被系统停掉）。
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appWillEnterForeground),
+            name: UIApplication.willEnterForegroundNotification,
+            object: nil
+        )
 
         readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in self?.updateReady() }
@@ -194,6 +206,7 @@ final class MotionArtworkUIView: UIView {
         looper?.disableLooping()
         player.removeAllItems()
         isSharpEnough = false
+        hasShownFrame = false
         updateReady()
 
         // HLS（Apple Music）和 mp4（网易云）都走这里。HLS 会先放低码率再升档，
@@ -227,7 +240,12 @@ final class MotionArtworkUIView: UIView {
     }
 
     private func updateReady() {
-        onReady?(isSharpEnough && playerLayer.isReadyForDisplay)
+        if isSharpEnough && playerLayer.isReadyForDisplay { hasShownFrame = true }
+        onReady?(hasShownFrame)
+    }
+
+    @objc private func appWillEnterForeground() {
+        if wantsPlaying { player.play() }
     }
 
     func setPlaying(_ playing: Bool) {
@@ -236,6 +254,7 @@ final class MotionArtworkUIView: UIView {
     }
 
     func tearDown() {
+        NotificationCenter.default.removeObserver(self)
         loadTask?.cancel()
         readyObservation?.invalidate()
         sizeObservation?.invalidate()
