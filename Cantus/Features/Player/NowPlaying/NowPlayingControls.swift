@@ -203,7 +203,19 @@ struct NowPlayingTransportControls: View {
     private var controlDiameter: CGFloat { isTablet ? 44 : 64 }
 
     var body: some View {
-        // AM：上一首/下一首中心距播放键约 104.5pt（按钮 64 + 间距 40.5）。
+        if isTablet {
+            buttons
+        } else {
+            // AM：上一首/下一首中心距播放键约 104.5pt（按钮 64 + 间距 40.5）。
+            // 两边的 Spacer 不能吃 40.5 的间距：之前整行最小宽 354pt，比 393 屏
+            // 减两边 32pt 的 329pt 还宽，把整块控件（进度条、音量、底栏）撑到
+            // 左右只剩约 20pt，和歌名对不齐。
+            buttons
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private var buttons: some View {
         HStack(spacing: isTablet ? 0 : 40.5) {
             if isTablet {
                 Button(action: player.toggleShuffle) {
@@ -222,7 +234,7 @@ struct NowPlayingTransportControls: View {
                 .accessibilityAddTraits(player.isShuffled ? .isSelected : [])
             }
 
-            Spacer(minLength: 0)
+            if isTablet { Spacer(minLength: 0) }
 
             Button {
                 Task { await player.previous() }
@@ -302,7 +314,7 @@ struct NowPlayingTransportControls: View {
             )
             .accessibilityLabel("ui.player.next")
 
-            Spacer(minLength: 0)
+            if isTablet { Spacer(minLength: 0) }
 
             if isTablet {
                 Button(action: player.cycleRepeatMode) {

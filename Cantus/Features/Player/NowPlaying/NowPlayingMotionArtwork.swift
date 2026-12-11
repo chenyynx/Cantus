@@ -30,9 +30,11 @@ struct NowPlayingMotionArtwork: View {
     }
 
     private var content: some View {
+        // AM（1797022202507 / 1797022285194 / IMG_0574）：视频下沿不是淡进一块纯色底，
+        // 而是把视频最下面一条拉长铺到屏幕底、再大半径模糊并压暗，看起来像画面自己
+        // 延伸下去（eternal sunshine 底部能看到白边被竖向拉长的条纹）。
+        // 之前用 alpha 渐隐到取色背景，浅色视频（Mitski）就会出现一段发灰的脏过渡。
         GeometryReader { proxy in
-            let width = proxy.size.width
-            let height = width / (aspectRatio ?? 0.75)
             MotionArtworkPlayerView(
                 url: videoURL,
                 isPlaying: isPlaying,
@@ -42,26 +44,8 @@ struct NowPlayingMotionArtwork: View {
                     onReadyChange(instanceID, ready)
                 }
             )
-            .frame(width: width, height: height)
-            .mask {
-                // 顶边不淡。AM 实测（1797022202507，3:4 视频高约 524pt）：
-                // 约 400pt 开始变暗，约 455pt（0.87）完全消失，歌名后面已无画面；
-                // 之前一直淡到 1.0，画面拖到歌名下方约 25pt。
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.6),
-                        .init(color: .black.opacity(0.75), location: 0.7),
-                        .init(color: .black.opacity(0.4), location: 0.77),
-                        .init(color: .black.opacity(0.12), location: 0.83),
-                        .init(color: .black.opacity(0), location: 0.87),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
             .opacity(isReady ? 1 : 0)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .ignoresSafeArea()
     }
@@ -95,8 +79,15 @@ private struct MotionArtworkPlayerView: UIViewRepresentable {
 }
 
 final class MotionArtworkUIView: UIView {
-    override static var layerClass: AnyClass { AVPlayerLayer.self }
-    private var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+    /// 清晰的主画面：贴顶、铺满屏宽、按视频比例。
+    private let playerLayer = AVPlayerLayer()
+    /// 同一个 player 的第二个图层：只露出视频最底下一条，竖向拉长铺到屏幕底。
+    private let extensionLayer = AVPlayerLayer()
+    private let extensionContainer = CALayer()
+    private let extensionBlur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let dimLayer = CAGradientLayer()
+    private let mainMask = CAGradientLayer()
+    private var videoAspect: CGFloat = 0.75
 
     var onAspectRatio: ((CGFloat) -> Void)?
     var onReady: ((Bool) -> Void)?
@@ -113,15 +104,85 @@ final class MotionArtworkUIView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .clear
+        clipsToBounds = true
         player.isMuted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
         // 不抢音频会话，不影响正在放的歌。
         player.audiovisualBackgroundPlaybackPolicy = .pauses
+
+        extensionLayer.player = player
+        extensionLayer.videoGravity = .resize
+        extensionContainer.masksToBounds = true
+        extensionContainer.addSublayer(extensionLayer)
+        layer.addSublayer(extensionContainer)
+
+        // 模糊盖在拉长条上（UIVisualEffectView 模糊它后面的图层）。
+        extensionBlur.isUserInteractionEnabled = false
+        addSubview(extensionBlur)
+
         playerLayer.player = player
         playerLayer.videoGravity = .resizeAspectFill
+        // 主画面只在最下面一小段淡出，淡进的是它自己的延伸，不会发灰。
+        mainMask.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        mainMask.locations = [0, 0.8, 1]
+        playerLayer.mask = mainMask
+        layer.addSublayer(playerLayer)
+
+        // AM 底部比视频暗一截，保证白色控件看得清（Honey 底部约压暗 40%）。
+        dimLayer.colors = [
+            UIColor.black.withAlphaComponent(0).cgColor,
+            UIColor.black.withAlphaComponent(0.28).cgColor,
+            UIColor.black.withAlphaComponent(0.42).cgColor,
+        ]
+        layer.addSublayer(dimLayer)
+
         readyObservation = playerLayer.observe(\.isReadyForDisplay, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in self?.updateReady() }
         }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        // AM 同一首歌（1797022285194 对比 IMG_0585）：视频比屏宽放大约 1.115 倍，
+        // 左右裁掉，绕「屏宽 × 0.53 个视频高」那一点缩放（顶上也被裁掉约 32pt）。
+        let width = bounds.width
+        let baseHeight = width / max(videoAspect, 0.1)
+        let zoom: CGFloat = 1.115
+        let anchorY = baseHeight * 0.53
+        let videoWidth = (width * zoom).rounded()
+        let videoHeight = (baseHeight * zoom).rounded()
+        let videoTop = anchorY - anchorY * zoom
+        let videoBottom = videoTop + videoHeight
+        playerLayer.frame = CGRect(
+            x: (width - videoWidth) / 2,
+            y: videoTop,
+            width: videoWidth,
+            height: videoHeight
+        )
+        mainMask.frame = playerLayer.bounds
+
+        // 延伸区：从视频下沿往上叠 overlap，一直到屏幕底。
+        let overlap = videoHeight * 0.2
+        let top = max(videoBottom - overlap, 0)
+        let containerHeight = max(bounds.height - top, 1)
+        extensionContainer.frame = CGRect(x: 0, y: top, width: width, height: containerHeight)
+        // 取视频最下面 6% 拉长到整个延伸区：整层按比例放大，只让底条落在容器里。
+        let strip = max(videoHeight * 0.06, 1)
+        let scale = containerHeight / strip
+        let stretchedHeight = videoHeight * scale
+        extensionLayer.frame = CGRect(
+            x: playerLayer.frame.minX,
+            y: containerHeight - stretchedHeight,
+            width: videoWidth,
+            height: stretchedHeight
+        )
+        extensionBlur.frame = extensionContainer.frame
+
+        let dimTop = max(videoTop + videoHeight * 0.72, 0)
+        dimLayer.frame = CGRect(x: 0, y: dimTop, width: width, height: max(bounds.height - dimTop, 1))
+        CATransaction.commit()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -152,7 +213,12 @@ final class MotionArtworkUIView: UIView {
 
     private func handlePresentationSize(_ size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
-        onAspectRatio?(size.width / size.height)
+        let aspect = size.width / size.height
+        if abs(aspect - videoAspect) > 0.001 {
+            videoAspect = aspect
+            setNeedsLayout()
+        }
+        onAspectRatio?(aspect)
         // 不设清晰度门槛：有画面就露出。
         if !isSharpEnough {
             isSharpEnough = true
