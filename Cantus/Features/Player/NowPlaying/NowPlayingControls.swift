@@ -9,7 +9,7 @@ struct NowPlayingProgressControl: View {
     let song: Song
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: -1.7) {
             Slider(
                 value: scrub.binding(for: player, maximum: progressMaximum),
                 in: 0...progressMaximum,
@@ -147,16 +147,17 @@ private struct NowPlayingQualityMenu: View {
                 }
             }
         } label: {
+            // AM：胶囊高约 18pt，左右内边距约 8pt，图标约 12pt 宽。
             HStack(spacing: 5) {
                 Image(systemName: "waveform")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: 11, weight: .semibold))
                 Text(displayedQualityTitle)
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2.5)
             .background(
                 .white.opacity(0.12),
-                in: .rect(cornerRadius: 7)
+                in: .rect(cornerRadius: 6)
             )
             .contentShape(.rect)
         }
@@ -197,7 +198,8 @@ struct NowPlayingTransportControls: View {
     private var controlDiameter: CGFloat { isTablet ? 44 : 64 }
 
     var body: some View {
-        HStack(spacing: isTablet ? 0 : nil) {
+        // AM：上一首/下一首中心距播放键约 104.5pt（按钮 64 + 间距 40.5）。
+        HStack(spacing: isTablet ? 0 : 40.5) {
             if isTablet {
                 Button(action: player.toggleShuffle) {
                     Image(systemName: "shuffle")
@@ -215,7 +217,7 @@ struct NowPlayingTransportControls: View {
                 .accessibilityAddTraits(player.isShuffled ? .isSelected : [])
             }
 
-            Spacer(minLength: isTablet ? 0 : nil)
+            Spacer(minLength: 0)
 
             Button {
                 Task { await player.previous() }
@@ -233,7 +235,7 @@ struct NowPlayingTransportControls: View {
             )
             .accessibilityLabel("ui.player.previous")
 
-            Spacer(minLength: isTablet ? 0 : nil)
+            if isTablet { Spacer(minLength: 0) }
 
             Button {
                 player.togglePlayback()
@@ -245,7 +247,7 @@ struct NowPlayingTransportControls: View {
                             .tint(.white)
                     } else {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: isTablet ? 30 : 48, weight: .medium))
+                            .font(.system(size: isTablet ? 30 : 46, weight: .medium))
                             .contentTransition(
                                 accessibilityReduceMotion
                                     ? .identity
@@ -277,7 +279,7 @@ struct NowPlayingTransportControls: View {
                     : L10n.string("ui.common.play")
             )
 
-            Spacer(minLength: isTablet ? 0 : nil)
+            if isTablet { Spacer(minLength: 0) }
 
             Button {
                 Task { await player.next() }
@@ -295,7 +297,7 @@ struct NowPlayingTransportControls: View {
             )
             .accessibilityLabel("ui.player.next")
 
-            Spacer(minLength: isTablet ? 0 : nil)
+            Spacer(minLength: 0)
 
             if isTablet {
                 Button(action: player.cycleRepeatMode) {
@@ -320,18 +322,19 @@ struct NowPlayingVolumeControl: View {
     var showsRoutePicker = true
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 13) {
             if settings.playerVolumeControlMode != .hidden {
-                // AM IMG_0494：喇叭约 12–13pt 高，粗条无滑块。
+                // AM 逐像素：小喇叭左缘 33.4pt，条 55.5–328.3pt，大喇叭 341.3–358.8pt。
                 Image(systemName: "speaker.fill")
                     .font(.system(size: 14, weight: .regular))
-                    .frame(width: 18)
+                    .frame(width: 10.3)
                 volumeSlider
                     .frame(maxWidth: .infinity)
                     .frame(height: 32)
                     .layoutPriority(1)
                 Image(systemName: "speaker.wave.3.fill")
                     .font(.system(size: 14, weight: .regular))
+                    .frame(width: 19.7)
             }
             if showsRoutePicker {
                 AudioRoutePicker()
@@ -450,10 +453,10 @@ struct NowPlayingPageSelector: View {
                     Spacer()
 
                     // AM：中间是隔空播放，无圆圈。
-                    // 系统按钮图标偏小且不能调字号：自己画 23pt 的图标，
+                    // 系统按钮图标不能调字号：自己画 20pt 的图标（AM 实测与歌词/队列同为约 20pt），
                     // 上面盖一层几乎透明的系统按钮负责点击弹出选择器。
                     Image(systemName: "airplay.audio")
-                        .font(.system(size: 23, weight: .regular))
+                        .font(.system(size: 20, weight: .regular))
                         .foregroundStyle(.white.opacity(0.72))
                         .frame(width: 44, height: 44)
                         .overlay {
@@ -507,7 +510,7 @@ struct NowPlayingPageSelector: View {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: systemImage)
                     .symbolVariant(isSelected ? .fill : .none)
-                    .font(.system(size: 23, weight: .regular))
+                    .font(.system(size: 20, weight: .regular))
                     .frame(width: 44, height: 44)
                     .foregroundStyle(
                         isSelected

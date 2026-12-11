@@ -33,12 +33,15 @@ struct NowPlayingBottomControls: View {
 
     private var coreControls: some View {
         VStack(spacing: 0) {
+            // AM 逐像素：进度条比之前低约 6pt，时间行低约 2pt；
+            // 底栏图标中心距底约 19.5pt，音量条位置不变。
             interfaceLayer(.progress) {
                 NowPlayingProgressControl(song: song)
             }
+            .frame(height: 60)
 
             Color.clear
-                .frame(height: 19)
+                .frame(height: 11)
 
             interfaceLayer(.transport) {
                 NowPlayingTransportControls()
@@ -52,11 +55,12 @@ struct NowPlayingBottomControls: View {
             }
 
             Color.clear
-                .frame(height: 3)
+                .frame(height: 14)
 
             interfaceLayer(.pageSelector) {
                 NowPlayingPageSelector(page: $page)
             }
+            .frame(height: 39)
         }
         .frame(height: Self.coreHeight)
         .background {

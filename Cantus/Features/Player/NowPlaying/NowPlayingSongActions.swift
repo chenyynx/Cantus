@@ -54,7 +54,7 @@ struct NowPlayingSongActions: View {
                     : "star"
             )
             // AM：裸星星，跟三个点并排，不要圆底。
-            .font(.system(size: 22, weight: .regular))
+            .font(.system(size: 20.5, weight: .regular))
             .foregroundStyle(.white)
             .contentTransition(.symbolEffect(.replace))
             .frame(width: 32, height: 44)
@@ -220,7 +220,7 @@ struct NowPlayingSongActions: View {
         } label: {
             // AM：裸的三个点，没有圆底；右缘离进度条末端约 6pt。
             Image(systemName: "ellipsis")
-                .font(.system(size: 20, weight: .bold))
+                .font(.system(size: 19, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 32, height: 44)
                 .contentShape(.rect)

@@ -124,11 +124,14 @@ struct NowPlayingArtworkPage: View {
 
                 Spacer(minLength: 22)
 
+                // AM 逐像素（1797022202507 对比 IMG_0571）：标题 19pt bold、
+                // 歌手 19pt regular，固定字号不跟动态字体；两行基线距约 23.4pt；
+                // 歌手基线到进度条顶约 36.7pt。
                 HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 8) {
                             Text(song.name)
-                                .font(.title3.weight(.semibold))
+                                .font(.system(size: 19, weight: .bold))
                                 .lineLimit(1)
                                 .layoutPriority(1)
 
@@ -137,7 +140,7 @@ struct NowPlayingArtworkPage: View {
                         }
 
                         Text(song.artistText)
-                            .font(.title3)
+                            .font(.system(size: 19, weight: .regular))
                             .foregroundStyle(.white.opacity(0.64))
                             .lineLimit(1)
                     }
@@ -148,6 +151,7 @@ struct NowPlayingArtworkPage: View {
                         showsFavoriteButton: true
                     )
                 }
+                .padding(.bottom, 7.5)
             }
             .padding(.bottom, NowPlayingBottomControls.coreHeight)
             .frame(width: proxy.size.width, height: proxy.size.height)
