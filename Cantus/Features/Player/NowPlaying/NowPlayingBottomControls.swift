@@ -63,6 +63,9 @@ struct NowPlayingBottomControls: View {
             .frame(height: 39)
         }
         .frame(height: Self.coreHeight)
+        // 实测（IMG_0581）：进度条、音量条、底栏图标都比歌名两边各宽出约 12pt
+        // （歌名左缘 32pt，进度条左缘 20pt）；AM 里它们和歌名左缘对齐在约 31pt。
+        .padding(.horizontal, 12)
         .background {
             Color.clear
                 .contentShape(.rect)

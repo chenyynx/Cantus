@@ -46,8 +46,10 @@ struct NowPlayingProgressControl: View {
                     value: player.isAutoMixTransitioning
                 )
             }
-            .font(.caption2.monospacedDigit())
-            .foregroundStyle(.white.opacity(0.5))
+            // AM 逐像素（1797022202507 对比 IMG_0581）：数字高约 9.2pt → 13pt，
+            // 亮度只有白色约 40%（之前 caption2 + 50% 偏小偏亮）。
+            .font(.system(size: 13, weight: .medium).monospacedDigit())
+            .foregroundStyle(.white.opacity(0.4))
         }
         .frame(height: 52)
     }
@@ -147,16 +149,19 @@ private struct NowPlayingQualityMenu: View {
                 }
             }
         } label: {
-            // AM：胶囊高约 18pt，左右内边距约 8pt，图标约 12pt 宽。
+            // AM：胶囊高约 17.5pt，左右内边距约 8pt；底只比背景亮一点（白 8%），
+            // 文字接近纯白（约 85%），不跟时间数字一起变灰。
             HStack(spacing: 5) {
                 Image(systemName: "waveform")
                     .font(.system(size: 11, weight: .semibold))
                 Text(displayedQualityTitle)
+                    .font(.system(size: 13, weight: .medium))
             }
+            .foregroundStyle(.white.opacity(0.85))
             .padding(.horizontal, 8)
-            .padding(.vertical, 2.5)
+            .padding(.vertical, 2)
             .background(
-                .white.opacity(0.12),
+                .white.opacity(0.08),
                 in: .rect(cornerRadius: 6)
             )
             .contentShape(.rect)
