@@ -50,8 +50,21 @@ private nonisolated final class ArtworkDetailAssetsCache: @unchecked Sendable {
         storage.totalCostLimit = 12 * 1_024 * 1_024
     }
 
+    /// 同一张封面在列表里是原始地址、详情页里是带 ?param= 的地址，
+    /// 两边当成同一个键，列表里预取好的颜色进详情页才能直接命中。
+    private func key(for url: URL) -> NSURL {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return url as NSURL
+        }
+        if components.host?.hasSuffix(".music.126.net") == true {
+            components.query = nil
+        }
+        if components.scheme?.lowercased() == "http" { components.scheme = "https" }
+        return (components.url ?? url) as NSURL
+    }
+
     func assets(for url: URL) -> ArtworkDetailAssets? {
-        storage.object(forKey: url as NSURL)?.assets
+        storage.object(forKey: key(for: url))?.assets
     }
 
     func insert(_ assets: ArtworkDetailAssets, for url: URL) {
@@ -60,7 +73,7 @@ private nonisolated final class ArtworkDetailAssetsCache: @unchecked Sendable {
         } ?? 0
         storage.setObject(
             ArtworkDetailAssetsBox(assets),
-            forKey: url as NSURL,
+            forKey: key(for: url),
             cost: pixelCost
         )
     }

@@ -96,8 +96,8 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 顶部卡的「电台台标」：AM 广播页风格的绿色压缩斜体字标 + 彩色点缀；
-    /// 字组合里的中文名用 `title`（每日推荐…）。点缀坐标是卡面内的点（141.3 × 79.5）。
+    /// 顶部卡的「电台台标」：AM 广播页风格的绿色压缩斜体字标，点缀压在主词前面、
+    /// 贴着字母边缘（学 AM「HOLIDAY HITS」的彩灯）。坐标是相对主词大写字身框的比例。
     var stationMark: HomeStationMark {
         typealias D = HomeStationDecor
         let y = HomeTuneInCardStyle.yellow, o = HomeTuneInCardStyle.orange
@@ -105,57 +105,63 @@ enum HomeQuickAction: String, CaseIterable, Identifiable {
         switch self {
         case .dailySongs:
             return HomeStationMark(lines: ["DAILY", "MIX"], smallLines: [1], decor: [
-                D(kind: .bulb, color: r, x: 26, y: 16, size: 4, rotation: -30),
-                D(kind: .bulb, color: y, x: 58, y: 12, size: 4, rotation: 20),
-                D(kind: .bulb, color: b, x: 92, y: 14, size: 4, rotation: -15),
-                D(kind: .bulb, color: o, x: 118, y: 22, size: 4, rotation: 35),
-                D(kind: .bulb, color: y, x: 22, y: 50, size: 4, rotation: 25),
-                D(kind: .bulb, color: b, x: 50, y: 55, size: 4, rotation: -20),
-                D(kind: .bulb, color: o, x: 86, y: 54, size: 4, rotation: 15),
-                D(kind: .bulb, color: r, x: 116, y: 49, size: 4, rotation: -35),
+                D(kind: .bulb, color: r, u: -0.04, v: 0.15, size: 2.7, rotation: 60),
+                D(kind: .bulb, color: y, u: 0.22, v: -0.08, size: 2.7, rotation: -15),
+                D(kind: .bulb, color: b, u: 0.47, v: 0.02, size: 2.7, rotation: 20),
+                D(kind: .bulb, color: o, u: 0.74, v: -0.1, size: 2.7, rotation: -25),
+                D(kind: .bulb, color: r, u: 1.02, v: 0.2, size: 2.7, rotation: -60),
+                D(kind: .bulb, color: y, u: 0.05, v: 0.95, size: 2.7, rotation: 160),
+                D(kind: .bulb, color: o, u: 0.36, v: 1.05, size: 2.7, rotation: 195),
+                D(kind: .bulb, color: b, u: 0.66, v: 0.98, size: 2.7, rotation: 165),
+                D(kind: .bulb, color: y, u: 0.95, v: 0.9, size: 2.7, rotation: 200),
             ])
         case .hotSongs:
             return HomeStationMark(lines: ["TOP", "50"], smallLines: [0], decor: [
-                D(kind: .star, color: y, x: 40, y: 16, size: 5, rotation: 10),
-                D(kind: .star, color: r, x: 101, y: 14, size: 4, rotation: -12),
-                D(kind: .star, color: b, x: 36, y: 48, size: 4, rotation: -8),
-                D(kind: .star, color: o, x: 104, y: 47, size: 5, rotation: 14),
-                D(kind: .dot, color: y, x: 113, y: 30, size: 1.6),
-                D(kind: .dot, color: b, x: 28, y: 32, size: 1.6),
+                D(kind: .star, color: y, u: 0.02, v: 0.08, size: 4.2, rotation: -12),
+                D(kind: .star, color: r, u: 0.98, v: 0.12, size: 3.4, rotation: 14),
+                D(kind: .star, color: b, u: 0, v: 0.95, size: 3, rotation: 8),
+                D(kind: .star, color: o, u: 1.04, v: 0.86, size: 4.6, rotation: -10),
             ])
         case .heartMode:
             return HomeStationMark(lines: ["HEART", "BEAT"], smallLines: [1], decor: [
-                D(kind: .heart, color: r, x: 24, y: 18, size: 5, rotation: -18),
-                D(kind: .heart, color: p, x: 118, y: 16, size: 4.2, rotation: 16),
-                D(kind: .heart, color: o, x: 20, y: 48, size: 3.6, rotation: 12),
-                D(kind: .heart, color: r, x: 121, y: 47, size: 4.6, rotation: -10),
-                D(kind: .dot, color: y, x: 70, y: 8, size: 1.6),
+                D(kind: .heart, color: r, u: -0.03, v: 0.12, size: 4.6),
+                D(kind: .heart, color: p, u: 1.02, v: 0.08, size: 3.8),
+                D(kind: .heart, color: r, u: 0.97, v: 0.98, size: 4.2),
+                D(kind: .heart, color: o, u: 0.05, v: 1.05, size: 3.2),
             ])
         case .privateRadar:
+            // R 右上角发出的三道信号弧 + 红点，左下角一颗黄点
             return HomeStationMark(lines: ["PRIVATE", "RADAR"], smallLines: [0], decor: [
-                D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 0),
-                D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 0),
-                D(kind: .arc, color: b, x: 70, y: 33, size: 52, rotation: 180),
-                D(kind: .arc, color: y, x: 70, y: 33, size: 60, rotation: 180),
+                D(kind: .arc, color: o, u: 1, v: 0.05, size: 4, rotation: -80, span: 90),
+                D(kind: .arc, color: y, u: 1, v: 0.05, size: 7.5, rotation: -80, span: 90),
+                D(kind: .arc, color: b, u: 1, v: 0.05, size: 11, rotation: -80, span: 90),
+                D(kind: .dot, color: r, u: 1, v: 0.05, size: 1.6),
+                D(kind: .dot, color: y, u: 0, v: 1, size: 2),
             ])
         case .privateRoaming:
+            // 一串彩点从左下穿过 ROAM 漫游到右上，尽头一颗蓝星
             return HomeStationMark(lines: ["ROAM", "FREE"], smallLines: [1], decor: [
-                D(kind: .dot, color: y, x: 22, y: 52, size: 2),
-                D(kind: .dot, color: o, x: 30, y: 47, size: 2),
-                D(kind: .dot, color: r, x: 38, y: 44, size: 2),
-                D(kind: .dot, color: b, x: 104, y: 22, size: 2),
-                D(kind: .dot, color: y, x: 112, y: 18, size: 2),
-                D(kind: .dot, color: o, x: 120, y: 16, size: 2),
-                D(kind: .star, color: b, x: 26, y: 18, size: 4),
-                D(kind: .star, color: r, x: 118, y: 50, size: 4, rotation: 8),
+                D(kind: .dot, color: y, u: -0.08, v: 1.05, size: 1.1),
+                D(kind: .dot, color: o, u: 0.009, v: 1.021, size: 1.1),
+                D(kind: .dot, color: r, u: 0.098, v: 0.979, size: 1.1),
+                D(kind: .dot, color: b, u: 0.188, v: 0.912, size: 1.1),
+                D(kind: .dot, color: y, u: 0.277, v: 0.816, size: 1.1),
+                D(kind: .dot, color: o, u: 0.366, v: 0.693, size: 1.1),
+                D(kind: .dot, color: r, u: 0.455, v: 0.55, size: 1.1),
+                D(kind: .dot, color: b, u: 0.545, v: 0.4, size: 1.1),
+                D(kind: .dot, color: y, u: 0.634, v: 0.257, size: 1.1),
+                D(kind: .dot, color: o, u: 0.723, v: 0.134, size: 1.1),
+                D(kind: .dot, color: r, u: 0.812, v: 0.038, size: 1.1),
+                D(kind: .dot, color: b, u: 0.902, v: -0.029, size: 1.1),
+                D(kind: .dot, color: y, u: 0.991, v: -0.071, size: 1.1),
+                D(kind: .star, color: b, u: 1.08, v: -0.1, size: 4.2, rotation: 11.5),
             ])
         case .similarSongs:
             return HomeStationMark(lines: ["MORE LIKE", "THIS"], smallLines: [0], decor: [
-                D(kind: .sparkle, color: y, x: 30, y: 16, size: 6),
-                D(kind: .sparkle, color: b, x: 111, y: 18, size: 5),
-                D(kind: .sparkle, color: o, x: 26, y: 47, size: 4),
-                D(kind: .sparkle, color: r, x: 114, y: 48, size: 6),
-                D(kind: .dot, color: y, x: 120, y: 32, size: 1.6),
+                D(kind: .sparkle, color: y, u: -0.03, v: 0.1, size: 5.2),
+                D(kind: .sparkle, color: b, u: 1.03, v: 0.05, size: 4.2),
+                D(kind: .sparkle, color: o, u: 0, v: 1, size: 3.6),
+                D(kind: .sparkle, color: r, u: 1, v: 0.95, size: 5.6),
             ])
         }
     }

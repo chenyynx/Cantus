@@ -114,9 +114,6 @@ struct AlbumDetailView: View {
             await load(waitingForNavigationTransition: true)
         }
         .task(id: displayedAlbum.artworkURL) {
-            let transitionDelay = navigationTransitionDelay()
-            defer { transitionDelay.cancel() }
-
             let loadedAssets = await ArtworkAccentColorProvider.shared.detailAssets(
                 for: displayedAlbum.artworkURL,
                 fallbackPrefersDarkAppearance: systemColorScheme == .dark
@@ -128,11 +125,7 @@ struct AlbumDetailView: View {
                backdropAlreadyResolved {
                 return
             }
-            do {
-                try await transitionDelay.value
-            } catch {
-                return
-            }
+            // 颜色一拿到就上，不再等转场落地：等落地再变色很割裂。
             withAnimation(artworkTransitionAnimation) {
                 artworkPalette = loadedAssets.palette
                 blurredBackdropImage = loadedAssets.blurredBackdropImage

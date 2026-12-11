@@ -98,9 +98,6 @@ struct PodcastDetailView: View {
             await load(reset: true)
         }
         .task(id: artworkURL) {
-            let transitionDelay = navigationTransitionDelay()
-            defer { transitionDelay.cancel() }
-
             let loadedAssets =
                 await ArtworkAccentColorProvider.shared
                     .detailAssets(
@@ -116,11 +113,7 @@ struct PodcastDetailView: View {
                backdropAlreadyResolved {
                 return
             }
-            do {
-                try await transitionDelay.value
-            } catch {
-                return
-            }
+            // 颜色一拿到就上，不再等转场落地：等落地再变色很割裂。
             withAnimation(artworkTransitionAnimation) {
                 artworkPalette = loadedAssets.palette
                 blurredBackdropImage =

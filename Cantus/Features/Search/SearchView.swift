@@ -104,6 +104,13 @@ struct SearchView: View {
     }
 
     private func loadSuggestions() async {
+        // 点联想词时 query 会被改成这个词：认作「选定」，不要再拉一轮联想。
+        if search.query == search.acceptedQuery || search.suggestions.contains(search.query) {
+            search.acceptedQuery = search.query
+            search.suggestions = []
+            return
+        }
+        search.acceptedQuery = nil
         search.suggestions = []
         let keywords = trimmedQuery
         guard search.sourceID.isEmpty, settings.searchSuggestionsEnabled, !keywords.isEmpty,

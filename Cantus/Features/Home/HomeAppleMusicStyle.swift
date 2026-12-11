@@ -62,7 +62,7 @@ struct HomeStationTile: View {
         VStack(alignment: .leading, spacing: AMRadioMetrics.topCardCaptionGap) {
             let radius = AMRadioMetrics.tileRadius * side / AMRadioMetrics.tileSide
             let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-            ArtworkImage(url: artworkURL, cornerRadius: 0)
+            ArtworkImage(url: artworkURL, cornerRadius: 0, decodeSide: side)
                 .frame(width: side, height: side)
                 .background(.amTileFill)
                 .overlay(alignment: .topTrailing) {

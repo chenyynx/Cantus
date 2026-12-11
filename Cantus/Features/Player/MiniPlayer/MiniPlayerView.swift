@@ -95,12 +95,18 @@ struct MiniPlayerView: View {
             // zoom 转场会把「源」视图隐藏起来；源要是整条内容，
             // 迷你播放器就整条空白了（b14 的问题）。所以只拿一层透明底当源，
             // 只借它的位置和大小，隐藏了也看不出来。
+            // 注意不能用 Color.clear：它不产生实际图层，zoom 找不到源的位置，
+            // 就退化成从屏幕中间展开/收回（05:27 用户反馈）。用一层几乎透明的实色。
             .background {
-                Color.clear
+                Rectangle()
+                    .fill(Color.black.opacity(0.002))
                     .matchedTransitionSource(
                         id: artworkTransitionID,
                         in: artworkTransitionNamespace
-                    )
+                    ) { source in
+                        // 起止形状是胶囊，和底部那条迷你播放器一致
+                        source.clipShape(RoundedRectangle(cornerRadius: 999, style: .continuous))
+                    }
             }
             .simultaneousGesture(trackSwipeGesture)
             .accessibilityAction(named: L10n.string("ui.player.previous")) {
