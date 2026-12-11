@@ -44,15 +44,17 @@ struct NowPlayingMotionArtwork: View {
             )
             .frame(width: width, height: height)
             .mask {
-                // 顶边不淡，下半段缓动渐隐，避免出现一条明显的接缝。
+                // 顶边不淡。AM 实测（1797022202507，3:4 视频高约 524pt）：
+                // 约 400pt 开始变暗，约 455pt（0.87）完全消失，歌名后面已无画面；
+                // 之前一直淡到 1.0，画面拖到歌名下方约 25pt。
                 LinearGradient(
                     stops: [
                         .init(color: .black, location: 0),
-                        .init(color: .black, location: 0.5),
-                        .init(color: .black.opacity(0.82), location: 0.62),
-                        .init(color: .black.opacity(0.5), location: 0.75),
-                        .init(color: .black.opacity(0.2), location: 0.87),
-                        .init(color: .black.opacity(0), location: 1),
+                        .init(color: .black, location: 0.6),
+                        .init(color: .black.opacity(0.75), location: 0.7),
+                        .init(color: .black.opacity(0.4), location: 0.77),
+                        .init(color: .black.opacity(0.12), location: 0.83),
+                        .init(color: .black.opacity(0), location: 0.87),
                     ],
                     startPoint: .top,
                     endPoint: .bottom
