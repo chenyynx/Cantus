@@ -41,17 +41,17 @@ struct NowPlayingPortraitArtwork: View {
 
     private var shadowOpacity: Double {
         guard isArtworkPage else { return 0 }
-        return player.isPlaying ? 0.34 : 0.18
+        return player.isPlaying ? 0.3 : 0.16
     }
 
     private var shadowRadius: CGFloat {
         guard isArtworkPage else { return 0 }
-        return player.isPlaying ? 26 : 14
+        return player.isPlaying ? 22 : 12
     }
 
     private var shadowOffset: CGFloat {
         guard isArtworkPage else { return 0 }
-        return player.isPlaying ? 15 : 8
+        return player.isPlaying ? 22 : 12
     }
 
     private func animateBounce() async {

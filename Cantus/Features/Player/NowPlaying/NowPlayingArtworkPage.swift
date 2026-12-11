@@ -75,10 +75,10 @@ struct NowPlayingArtworkPage: View {
                         )
                         .shadow(
                             color: .black.opacity(
-                                player.isPlaying ? 0.34 : 0.18
+                                player.isPlaying ? 0.3 : 0.16
                             ),
-                            radius: player.isPlaying ? 26 : 14,
-                            y: player.isPlaying ? 15 : 8
+                            radius: player.isPlaying ? 22 : 12,
+                            y: player.isPlaying ? 22 : 12
                         )
                     } else {
                         Color.clear
