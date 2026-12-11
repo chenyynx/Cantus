@@ -3,6 +3,7 @@ import Foundation
 enum PlayerBackgroundStyle: String, CaseIterable, Identifiable {
     case appleMusicBackdrop
     case flowingLight
+    case artworkFlow
     case blurredArtwork
 
     var id: String { rawValue }
@@ -13,6 +14,8 @@ enum PlayerBackgroundStyle: String, CaseIterable, Identifiable {
             L10n.string("ui.settings.player_background.apple_music")
         case .flowingLight:
             L10n.string("ui.settings.player_background.flowing_light")
+        case .artworkFlow:
+            L10n.string("ui.settings.player_background.artwork_flow")
         case .blurredArtwork:
             L10n.string("ui.settings.player_background.blurred_artwork")
         }

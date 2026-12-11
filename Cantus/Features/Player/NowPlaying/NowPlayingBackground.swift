@@ -115,6 +115,24 @@ struct NowPlayingBackground: View {
                 height: size.height
             )
 
+        case .artworkFlow:
+            NowPlayingCodaFlowBackground(
+                artworkURL: artworkURL,
+                motionIntensity:
+                    settings.playerBackgroundMotionIntensity,
+                saturation:
+                    settings.playerBackgroundSaturation,
+                audioResponseEnabled:
+                    settings
+                        .playerBackgroundAudioResponseEnabled,
+                renderQuality:
+                    settings.playerBackgroundRenderQuality
+            )
+            .frame(
+                width: size.width,
+                height: size.height
+            )
+
         case .blurredArtwork:
             blurredArtworkBackground(in: size)
         }
@@ -192,7 +210,7 @@ struct NowPlayingBackground: View {
 
     private var backgroundVeilOpacity: Double {
         switch settings.playerBackgroundStyle {
-        case .appleMusicBackdrop:
+        case .appleMusicBackdrop, .artworkFlow:
             0
         case .flowingLight:
             0.02
@@ -205,6 +223,13 @@ struct NowPlayingBackground: View {
         switch settings.playerBackgroundStyle {
         case .appleMusicBackdrop:
             []
+        case .artworkFlow:
+            // Coda 的着色器已自带底部压暗，这里只补一点给白色控件。
+            [
+                .black.opacity(0),
+                .black.opacity(0.04),
+                .black.opacity(0.22),
+            ]
         case .flowingLight:
             [
                 .black.opacity(0.015),

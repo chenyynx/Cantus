@@ -112,6 +112,8 @@ struct PlayerAppearanceSettingsView: View {
             L10n.string("ui.settings.player_appearance.background.apple_music.footer")
         case .flowingLight:
             L10n.string("ui.settings.player_appearance.background.flowing_light.footer")
+        case .artworkFlow:
+            L10n.string("ui.settings.player_appearance.background.artwork_flow.footer")
         case .blurredArtwork:
             L10n.string("ui.settings.player_appearance.background.blurred_artwork.footer")
         }

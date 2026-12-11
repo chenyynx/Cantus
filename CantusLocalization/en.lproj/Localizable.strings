@@ -63,6 +63,7 @@
 "ui.settings.volume_control.system.detail" = "The player slider and the device volume buttons control the same system volume.";
 "ui.settings.player_background.apple_music" = "Apple Music";
 "ui.settings.player_background.flowing_light" = "Flowing Light";
+"ui.settings.player_background.artwork_flow" = "Flowing Artwork";
 "ui.settings.player_background.blurred_artwork" = "Blurred Artwork";
 "ui.settings.screen_awake.player" = "Keep Player Awake";
 "ui.settings.screen_awake.lyrics" = "Keep Lyrics Awake";
@@ -455,6 +456,7 @@
 "ui.settings.player_appearance.screen.footer" = "Controls when the portrait player prevents auto-lock. Landscape Skyline Lyrics has a separate setting.";
 "ui.settings.player_appearance.background.apple_music.footer" = "The Apple Music background uses public SwiftUI and Metal APIs. Optional music response is off by default and respects Reduce Motion and Dim Flashing Lights.";
 "ui.settings.player_appearance.background.flowing_light.footer" = "Flowing Light extracts colors from the artwork. 100% is the enhanced motion baseline. Beat Vignette reacts to detected onsets, beats, and downbeats, and respects Reduce Motion and Dim Flashing Lights.";
+"ui.settings.player_appearance.background.artwork_flow.footer" = "Flowing Artwork slowly turns and folds layers of the blurred artwork, adapted from Coda. With Respond to Music on, the low, mid and high bands bend the picture like soft lenses. Respects Reduce Motion.";
 "ui.settings.player_appearance.background.blurred_artwork.footer" = "Blurred Artwork preserves the original background effect. Background options update immediately.";
 
 "ui.settings.system_lyrics.enabled" = "Show Lyrics in System Now Playing";
